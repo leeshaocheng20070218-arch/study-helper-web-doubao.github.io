@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具箱 · StudyHelper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: {} } }
+    </script>
+    <!-- 防止主题闪烁 -->
+    <script>
+        (function() {
+            const settings = JSON.parse(localStorage.getItem('studyhelper_settings') || '{}');
+            if (settings.theme === 'dark') document.documentElement.classList.add('dark');
+        })();
+    </script>
+    <style>
+        html { transition: background-color 0.3s, color 0.3s; }
+        body { padding-top: 64px; }
+        .card { transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .dark .card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+        .todo-item { transition: background-color 0.2s; }
+        .calc-btn { transition: background-color 0.15s; user-select: none; }
+        .calc-btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+
+    <!-- ========== 导航栏 ========== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-md bg-opacity-90 dark:bg-opacity-90 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">📚</span>
+                    <a href="index.html" class="text-xl font-bold text-primary-600 dark:text-primary-400">StudyHelper</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="index.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">首页</a>
+                    <a href="notes.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">笔记</a>
+                    <a href="practice.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">刷题</a>
+                    <a href="tomato.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">番茄钟</a>
+                    <a href="wordbook.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">单词本</a>
+                    <a href="readfile.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">阅读器</a>
+                    <a href="tools.html" class="px-3 py-2 rounded-md text-sm font-medium bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300">工具箱</a>
+                    <a href="settings.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">设置</a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none">
+                        <span id="theme-icon-dark" class="hidden dark:inline text-xl">🌙</span>
+                        <span id="theme-icon-light" class="inline dark:hidden text-xl">☀️</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 border-t dark:border-gray-700">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">首页</a>
+                <a href="notes.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">笔记</a>
+                <a href="practice.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">刷题</a>
+                <a href="tomato.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">番茄钟</a>
+                <a href="wordbook.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">单词本</a>
+                <a href="readfile.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">阅读器</a>
+                <a href="tools.html" class="block px-3 py-2 rounded-md text-base font-medium bg-primary-100 dark:bg-primary-900 text-primary-700">工具箱</a>
+                <a href="settings.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">设置</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== 主内容 ========== -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h1 class="text-3xl font-bold mb-8">🧰 学习工具箱</h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 待办清单卡片 -->
+            <div class="card bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col">
+                <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">✅ 待办清单</h2>
+                <!-- 添加待办 -->
+                <div class="flex gap-2 mb-3">
+                    <input type="text" id="todo-input" placeholder="添加新任务..." class="flex-1 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm">
+                    <button id="todo-add-btn" class="px-3 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg text-sm font-medium transition">添加</button>
+                </div>
+                <!-- 过滤标签 -->
+                <div class="flex gap-1 mb-3 text-xs">
+                    <button class="todo-filter-btn px-2 py-1 rounded bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300" data-filter="all">全部</button>
+                    <button class="todo-filter-btn px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300" data-filter="active">未完成</button>
+                    <button class="todo-filter-btn px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300" data-filter="done">已完成</button>
+                </div>
+                <!-- 待办列表 -->
+                <div id="todo-list" class="flex-1 overflow-y-auto max-h-64 space-y-2">
+                    <!-- 动态渲染 -->
+                </div>
+                <div class="text-xs text-gray-400 dark:text-gray-500 mt-2">剩余 <span id="todo-count">0</span> 项未完成</div>
+            </div>
+
+            <!-- 计算器卡片 -->
+            <div class="card bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col">
+                <h2 class="text-xl font-semibold mb-4">🔢 简易计算器</h2>
+                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-2 mb-3">
+                    <div id="calc-display" class="text-right text-2xl font-mono px-2 py-3 bg-white dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-600 truncate">0</div>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button class="calc-btn bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="clear">C</button>
+                    <button class="calc-btn bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="backspace">⌫</button>
+                    <button class="calc-btn bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="percent">%</button>
+                    <button class="calc-btn bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-lg py-2 font-medium" data-action="operator" data-value="÷">÷</button>
+
+                    <button class="calc-btn bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="number" data-value="7">7</button>
+                    <button class="calc-btn bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="number" data-value="8">8</button>
+                    <button class="calc-btn bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="number" data-value="9">9</button>
+                    <button class="calc-btn bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-lg py-2 font-medium" data-action="operator" data-value="×">×</button>
+
+                    <button class="calc-btn bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="number" data-value="4">4</button>
+                    <button class="calc-btn bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="number" data-value="5">5</button>
+                    <button class="calc-btn bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="number" data-value="6">6</button>
+                    <button class="calc-btn bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-lg py-2 font-medium" data-action="operator" data-value="−">−</button>
+
+                    <button class="calc-btn bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="number" data-value="1">1</button>
+                    <button class="calc-btn bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="number" data-value="2">2</button>
+                    <button class="calc-btn bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="number" data-value="3">3</button>
+                    <button class="calc-btn bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-lg py-2 font-medium" data-action="operator" data-value="+">+</button>
+
+                    <button class="calc-btn bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium col-span-2" data-action="number" data-value="0">0</button>
+                    <button class="calc-btn bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 rounded-lg py-2 font-medium" data-action="decimal" data-value=".">.</button>
+                    <button class="calc-btn bg-primary-500 hover:bg-primary-600 text-white rounded-lg py-2 font-medium" data-action="calculate">=</button>
+                </div>
+            </div>
+
+            <!-- 日程规划卡片 -->
+            <div class="card bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col">
+                <h2 class="text-xl font-semibold mb-4">📅 日程规划</h2>
+                <div class="mb-3">
+                    <label class="block text-xs mb-1">日期</label>
+                    <input type="date" id="schedule-date" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm">
+                </div>
+                <div class="flex gap-2 mb-3">
+                    <input type="text" id="schedule-input" placeholder="添加计划..." class="flex-1 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm">
+                    <button id="schedule-add-btn" class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm font-medium transition">添加</button>
+                </div>
+                <div id="schedule-list" class="flex-1 overflow-y-auto max-h-64 space-y-2">
+                    <!-- 动态渲染 -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        (function() {
+            // ==================== 存储键 ====================
+            const TODO_KEY = 'studyhelper_todo';
+            const SCHEDULE_KEY = 'studyhelper_schedules';
+            const SETTINGS_KEY = 'studyhelper_settings';
+
+            // ==================== 主题切换 ====================
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIconDark = document.getElementById('theme-icon-dark');
+            const themeIconLight = document.getElementById('theme-icon-light');
+            const htmlEl = document.documentElement;
+
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    htmlEl.classList.add('dark');
+                    themeIconDark.classList.add('hidden');
+                    themeIconLight.classList.remove('hidden');
+                } else {
+                    htmlEl.classList.remove('dark');
+                    themeIconDark.classList.remove('hidden');
+                    themeIconLight.classList.add('hidden');
+                }
+                const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+                settings.theme = theme;
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+            }
+            const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+            applyTheme(savedSettings.theme || 'light');
+            themeToggle.addEventListener('click', () => {
+                const current = htmlEl.classList.contains('dark') ? 'dark' : 'light';
+                applyTheme(current === 'dark' ? 'light' : 'dark');
+            });
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+            document.getElementById('mobile-menu').querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+            });
+
+            // ==================== 待办清单逻辑 ====================
+            let todos = [];
+            let todoFilter = 'all'; // all, active, done
+
+            function loadTodos() {
+                const data = localStorage.getItem(TODO_KEY);
+                todos = data ? JSON.parse(data) : [];
+            }
+            function saveTodos() { localStorage.setItem(TODO_KEY, JSON.stringify(todos)); }
+            function renderTodos() {
+                const filtered = todos.filter(t => {
+                    if (todoFilter === 'active') return !t.done;
+                    if (todoFilter === 'done') return t.done;
+                    return true;
+                });
+                const listDiv = document.getElementById('todo-list');
+                if (filtered.length === 0) {
+                    listDiv.innerHTML = '<p class="text-gray-400 dark:text-gray-500 text-sm text-center py-4">暂无任务</p>';
+                } else {
+                    listDiv.innerHTML = filtered.map(t => `
+                        <div class="todo-item flex items-center gap-2 p-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <input type="checkbox" class="todo-checkbox form-checkbox rounded" data-id="${t.id}" ${t.done ? 'checked' : ''}>
+                            <span class="flex-1 text-sm ${t.done ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-800 dark:text-gray-200'}">${escapeHtml(t.text)}</span>
+                            <button class="todo-delete-btn text-gray-400 hover:text-red-500" data-id="${t.id}">🗑️</button>
+                        </div>
+                    `).join('');
+                    listDiv.querySelectorAll('.todo-checkbox').forEach(cb => {
+                        cb.addEventListener('change', (e) => {
+                            const id = cb.dataset.id;
+                            const todo = todos.find(t => t.id === id);
+                            if (todo) { todo.done = cb.checked; saveTodos(); renderTodos(); }
+                        });
+                    });
+                    listDiv.querySelectorAll('.todo-delete-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const id = btn.dataset.id;
+                            todos = todos.filter(t => t.id !== id);
+                            saveTodos();
+                            renderTodos();
+                        });
+                    });
+                }
+                document.getElementById('todo-count').textContent = todos.filter(t => !t.done).length;
+            }
+
+            document.getElementById('todo-add-btn').addEventListener('click', () => {
+                const input = document.getElementById('todo-input');
+                const text = input.value.trim();
+                if (!text) return;
+                todos.push({ id: Date.now().toString(36), text, done: false });
+                saveTodos();
+                input.value = '';
+                renderTodos();
+            });
+            document.getElementById('todo-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') document.getElementById('todo-add-btn').click();
+            });
+            document.querySelectorAll('.todo-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.todo-filter-btn').forEach(b => b.className = 'todo-filter-btn px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300');
+                    btn.className = 'todo-filter-btn px-2 py-1 rounded bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300';
+                    todoFilter = btn.dataset.filter;
+                    renderTodos();
+                });
+            });
+
+            // ==================== 计算器逻辑 ====================
+            let currentOperand = '0';
+            let previousOperand = '';
+            let operation = null;
+            let shouldResetScreen = false;
+
+            const calcDisplay = document.getElementById('calc-display');
+            function updateCalcDisplay() {
+                calcDisplay.textContent = currentOperand;
+            }
+            function clearCalc() {
+                currentOperand = '0';
+                previousOperand = '';
+                operation = null;
+                updateCalcDisplay();
+            }
+            function appendNumber(number) {
+                if (shouldResetScreen) {
+                    currentOperand = '';
+                    shouldResetScreen = false;
+                }
+                if (number === '0' && currentOperand === '0') return;
+                if (currentOperand === '0' && number !== '.') {
+                    currentOperand = number;
+                } else {
+                    currentOperand += number;
+                }
+                updateCalcDisplay();
+            }
+            function appendDecimal() {
+                if (shouldResetScreen) {
+                    currentOperand = '0';
+                    shouldResetScreen = false;
+                }
+                if (currentOperand.includes('.')) return;
+                currentOperand += '.';
+                updateCalcDisplay();
+            }
+            function chooseOperator(op) {
+                if (operation !== null && !shouldResetScreen) {
+                    compute();
+                }
+                previousOperand = currentOperand;
+                operation = op;
+                shouldResetScreen = true;
+            }
+            function compute() {
+                let computation;
+                const prev = parseFloat(previousOperand);
+                const current = parseFloat(currentOperand);
+                if (isNaN(prev) || isNaN(current)) return;
+                switch (operation) {
+                    case '+': computation = prev + current; break;
+                    case '−': computation = prev - current; break;
+                    case '×': computation = prev * current; break;
+                    case '÷': computation = current === 0 ? '错误' : prev / current; break;
+                    case '%': computation = prev % current; break;
+                    default: return;
+                }
+                if (computation === '错误') {
+                    currentOperand = '错误';
+                    operation = null;
+                    previousOperand = '';
+                } else {
+                    currentOperand = String(computation);
+                    operation = null;
+                    previousOperand = '';
+                }
+                shouldResetScreen = true;
+                updateCalcDisplay();
+            }
+            function backspace() {
+                if (currentOperand === '错误') {
+                    currentOperand = '0';
+                } else if (currentOperand.length === 1) {
+                    currentOperand = '0';
+                } else {
+                    currentOperand = currentOperand.slice(0, -1);
+                }
+                updateCalcDisplay();
+            }
+            document.querySelectorAll('.calc-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const action = btn.dataset.action;
+                    const value = btn.dataset.value;
+                    if (action === 'number') appendNumber(value);
+                    else if (action === 'decimal') appendDecimal();
+                    else if (action === 'operator') chooseOperator(value);
+                    else if (action === 'calculate') compute();
+                    else if (action === 'clear') clearCalc();
+                    else if (action === 'backspace') backspace();
+                    else if (action === 'percent') {
+                        if (currentOperand !== '错误') {
+                            currentOperand = String(parseFloat(currentOperand) / 100);
+                            updateCalcDisplay();
+                        }
+                    }
+                });
+            });
+            // 键盘支持
+            window.addEventListener('keydown', (e) => {
+                if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+                else if (e.key === '.') appendDecimal();
+                else if (e.key === '+' || e.key === '-') chooseOperator(e.key);
+                else if (e.key === '*') chooseOperator('×');
+                else if (e.key === '/') { e.preventDefault(); chooseOperator('÷'); }
+                else if (e.key === 'Enter' || e.key === '=') compute();
+                else if (e.key === 'Escape') clearCalc();
+                else if (e.key === 'Backspace') backspace();
+            });
+
+            // ==================== 日程规划逻辑 ====================
+            let schedules = []; // { id, date (YYYY-MM-DD), text }
+            const scheduleDateInput = document.getElementById('schedule-date');
+            scheduleDateInput.valueAsDate = new Date();
+
+            function loadSchedules() {
+                const data = localStorage.getItem(SCHEDULE_KEY);
+                schedules = data ? JSON.parse(data) : [];
+            }
+            function saveSchedules() { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedules)); }
+            function renderSchedules() {
+                const date = scheduleDateInput.value;
+                const filtered = schedules.filter(s => s.date === date);
+                const listDiv = document.getElementById('schedule-list');
+                if (filtered.length === 0) {
+                    listDiv.innerHTML = '<p class="text-gray-400 dark:text-gray-500 text-sm text-center py-4">当天暂无计划</p>';
+                } else {
+                    listDiv.innerHTML = filtered.map(s => `
+                        <div class="flex items-center gap-2 p-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <span class="flex-1 text-sm text-gray-800 dark:text-gray-200">${escapeHtml(s.text)}</span>
+                            <button class="schedule-delete-btn text-gray-400 hover:text-red-500" data-id="${s.id}">🗑️</button>
+                        </div>
+                    `).join('');
+                    listDiv.querySelectorAll('.schedule-delete-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const id = btn.dataset.id;
+                            schedules = schedules.filter(s => s.id !== id);
+                            saveSchedules();
+                            renderSchedules();
+                        });
+                    });
+                }
+            }
+
+            document.getElementById('schedule-add-btn').addEventListener('click', () => {
+                const input = document.getElementById('schedule-input');
+                const text = input.value.trim();
+                const date = scheduleDateInput.value;
+                if (!text || !date) return;
+                schedules.push({ id: Date.now().toString(36), date, text });
+                saveSchedules();
+                input.value = '';
+                renderSchedules();
+            });
+            document.getElementById('schedule-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') document.getElementById('schedule-add-btn').click();
+            });
+            scheduleDateInput.addEventListener('change', renderSchedules);
+
+            function escapeHtml(text) {
+                const d = document.createElement('div');
+                d.appendChild(document.createTextNode(text));
+                return d.innerHTML;
+            }
+
+            // ==================== 初始化 ====================
+            loadTodos();
+            renderTodos();
+            loadSchedules();
+            renderSchedules();
+            updateCalcDisplay();
+        })();
+    </script>
+</body>
+</html>

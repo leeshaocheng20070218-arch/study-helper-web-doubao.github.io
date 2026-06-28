@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>刷题题库 · StudyHelper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: {} } }
+    </script>
+    <!-- 防主题闪烁 -->
+    <script>
+        (function() {
+            const settings = JSON.parse(localStorage.getItem('studyhelper_settings') || '{}');
+            if (settings.theme === 'dark') document.documentElement.classList.add('dark');
+        })();
+    </script>
+    <style>
+        html { transition: background-color 0.3s, color 0.3s; }
+        body { padding-top: 64px; }
+        .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.1); }
+        .dark .card-hover:hover { box-shadow: 0 6px 18px rgba(255,255,255,0.1); }
+        .option-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .option-input { flex: 1; }
+        .answer-badge { font-size: 0.8rem; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+
+    <!-- ========== 导航栏 ========== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-md bg-opacity-90 dark:bg-opacity-90 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">📚</span>
+                    <a href="index.html" class="text-xl font-bold text-primary-600 dark:text-primary-400">StudyHelper</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="index.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">首页</a>
+                    <a href="notes.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">笔记</a>
+                    <a href="practice.html" class="px-3 py-2 rounded-md text-sm font-medium bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300">刷题</a>
+                    <a href="pomodoro.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">番茄钟</a>
+                    <a href="vocabulary.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">单词本</a>
+                    <a href="reader.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">阅读器</a>
+                    <a href="toolbox.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">工具箱</a>
+                    <a href="settings.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">设置</a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none">
+                        <span id="theme-icon-dark" class="hidden dark:inline text-xl">🌙</span>
+                        <span id="theme-icon-light" class="inline dark:hidden text-xl">☀️</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 border-t dark:border-gray-700">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">首页</a>
+                <a href="notes.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">笔记</a>
+                <a href="practice.html" class="block px-3 py-2 rounded-md text-base font-medium bg-primary-100 dark:bg-primary-900 text-primary-700">刷题</a>
+                <a href="pomodoro.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">番茄钟</a>
+                <a href="vocabulary.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">单词本</a>
+                <a href="reader.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">阅读器</a>
+                <a href="toolbox.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">工具箱</a>
+                <a href="settings.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">设置</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== 主内容区 ========== -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Tab 导航 -->
+        <div class="flex flex-wrap gap-2 mb-8" id="tab-nav">
+            <button class="tab-btn px-5 py-2.5 rounded-lg font-medium text-sm bg-primary-500 text-white shadow-sm" data-tab="bank">📋 题库管理</button>
+            <button class="tab-btn px-5 py-2.5 rounded-lg font-medium text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200" data-tab="practice">🎯 开始刷题</button>
+            <button class="tab-btn px-5 py-2.5 rounded-lg font-medium text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200" data-tab="error">📕 错题本</button>
+            <button class="tab-btn px-5 py-2.5 rounded-lg font-medium text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200" data-tab="stats">📊 统计</button>
+        </div>
+
+        <!-- 题库管理面板 -->
+        <div id="panel-bank" class="tab-panel">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">题目列表 (<span id="bank-count">0</span>)</h2>
+                <button id="open-add-question-modal" class="px-5 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg font-medium transition">➕ 新增题目</button>
+            </div>
+            <div id="bank-list" class="space-y-4">
+                <!-- 动态渲染 -->
+            </div>
+            <div id="bank-empty" class="text-center py-16 text-gray-400 dark:text-gray-500 hidden">暂无题目，点击上方按钮添加</div>
+        </div>
+
+        <!-- 刷题面板 -->
+        <div id="panel-practice" class="tab-panel hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                <h2 class="text-2xl font-bold">刷题练习</h2>
+                <div class="flex gap-3">
+                    <label class="flex items-center gap-2 text-sm">
+                        <input type="checkbox" id="random-order" checked class="rounded"> 随机顺序
+                    </label>
+                    <button id="start-practice-btn" class="px-5 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition">▶️ 开始刷题</button>
+                </div>
+            </div>
+            <div id="practice-container" class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 hidden">
+                <!-- 题目显示区 -->
+                <div class="mb-4 flex justify-between text-sm text-gray-500 dark:text-gray-400">
+                    <span id="progress-text">第 1/10 题</span>
+                    <span id="practice-type-badge" class="px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-700 text-xs"></span>
+                </div>
+                <h3 id="practice-question" class="text-xl font-semibold mb-6"></h3>
+                <div id="practice-options" class="space-y-3 mb-6">
+                    <!-- 选项或填空输入 -->
+                </div>
+                <div class="flex gap-3 flex-wrap">
+                    <button id="prev-question-btn" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition disabled:opacity-50" disabled>上一题</button>
+                    <button id="submit-answer-btn" class="px-6 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition">提交答案</button>
+                    <button id="next-question-btn" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition disabled:opacity-50" disabled>下一题</button>
+                </div>
+                <div id="answer-feedback" class="mt-4 text-sm font-medium hidden"></div>
+            </div>
+            <div id="practice-empty" class="text-center py-16 text-gray-400 dark:text-gray-500">题库为空，请先在题库管理中添加题目</div>
+        </div>
+
+        <!-- 错题本面板 -->
+        <div id="panel-error" class="tab-panel hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">错题本 (<span id="error-count">0</span>)</h2>
+                <button id="clear-error-book" class="px-4 py-2 bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-300 rounded-lg hover:bg-red-200 dark:hover:bg-red-800 transition text-sm">清空错题本</button>
+            </div>
+            <div id="error-list" class="space-y-4"></div>
+            <div id="error-empty" class="text-center py-16 text-gray-400 dark:text-gray-500 hidden">错题本是空的，继续加油！</div>
+        </div>
+
+        <!-- 统计面板 -->
+        <div id="panel-stats" class="tab-panel hidden">
+            <h2 class="text-2xl font-bold mb-6">📊 刷题统计</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 text-center">
+                    <p class="text-sm text-gray-500 dark:text-gray-400">总刷题数</p>
+                    <p id="stat-total" class="text-3xl font-bold mt-2">0</p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 text-center">
+                    <p class="text-sm text-gray-500 dark:text-gray-400">正确数</p>
+                    <p id="stat-correct" class="text-3xl font-bold mt-2 text-green-600 dark:text-green-400">0</p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 text-center">
+                    <p class="text-sm text-gray-500 dark:text-gray-400">正确率</p>
+                    <p id="stat-accuracy" class="text-3xl font-bold mt-2 text-primary-600 dark:text-primary-400">0%</p>
+                </div>
+            </div>
+            <button id="reset-stats" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition text-sm">重置统计数据</button>
+        </div>
+    </main>
+
+    <!-- ========== 新增/编辑题目模态框 ========== -->
+    <div id="question-modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center p-5 border-b dark:border-gray-700">
+                <h3 id="modal-title" class="text-xl font-semibold">新增题目</h3>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">题型</label>
+                    <select id="question-type" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <option value="single">单选题</option>
+                        <option value="multiple">多选题</option>
+                        <option value="fill">填空题</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">题目内容</label>
+                    <textarea id="question-text" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="请输入题目内容"></textarea>
+                </div>
+                <!-- 选项区域（单选/多选显示） -->
+                <div id="options-container">
+                    <label class="block text-sm font-medium mb-1">选项</label>
+                    <div id="options-list" class="space-y-2">
+                        <!-- 动态生成选项行 -->
+                    </div>
+                    <button id="add-option-btn" class="mt-2 px-3 py-1.5 bg-gray-200 dark:bg-gray-600 rounded-lg text-sm hover:bg-gray-300 dark:hover:bg-gray-500">➕ 添加选项</button>
+                </div>
+                <!-- 正确答案区域 -->
+                <div id="answer-container">
+                    <label class="block text-sm font-medium mb-1">正确答案</label>
+                    <div id="answer-options-area">
+                        <!-- 单选：下拉 or 单选按钮组；多选：复选框组；填空：文本输入 -->
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 p-5 border-t dark:border-gray-700">
+                <button id="cancel-question-btn" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition">取消</button>
+                <button id="save-question-btn" class="px-6 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg font-medium transition shadow-sm">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== 存储键 ====================
+            const BANK_KEY = 'studyhelper_quiz_bank';
+            const ERROR_KEY = 'studyhelper_error_book';
+            const STATS_KEY = 'studyhelper_quiz_stats';
+            const SETTINGS_KEY = 'studyhelper_settings';
+
+            // ==================== 全局数据 ====================
+            let questionBank = [];
+            let errorBook = [];      // 存储错题ID数组
+            let stats = { total: 0, correct: 0 };
+            let editingQuestionId = null; // 当前编辑的题目ID
+
+            // ==================== 刷题模式状态 ====================
+            let practiceQuestions = [];   // 当前刷题数组（可能随机后）
+            let currentIndex = 0;
+            let userAnswers = {};  // 记录每道题用户的答案，键为index，值为用户的选择
+
+            // ==================== 加载与保存 ====================
+            function loadFromStorage(key, fallback) {
+                try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : fallback; } catch(e) { return fallback; }
+            }
+            function saveToStorage(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+            function loadAllData() {
+                questionBank = loadFromStorage(BANK_KEY, []);
+                errorBook = loadFromStorage(ERROR_KEY, []);
+                stats = loadFromStorage(STATS_KEY, { total: 0, correct: 0 });
+                // 清理错题本中已被删除的题目ID
+                errorBook = errorBook.filter(id => questionBank.some(q => q.id === id));
+                saveToStorage(ERROR_KEY, errorBook);
+            }
+
+            function saveBank() { saveToStorage(BANK_KEY, questionBank); }
+            function saveErrors() { saveToStorage(ERROR_KEY, errorBook); }
+            function saveStats() { saveToStorage(STATS_KEY, stats); }
+
+            // ==================== 工具函数 ====================
+            function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 6); }
+            function escapeHtml(text) { const d = document.createElement('div'); d.appendChild(document.createTextNode(text)); return d.innerHTML; }
+
+            // ==================== 主题切换 ====================
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIconDark = document.getElementById('theme-icon-dark');
+            const themeIconLight = document.getElementById('theme-icon-light');
+            const htmlEl = document.documentElement;
+
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    htmlEl.classList.add('dark');
+                    themeIconDark.classList.add('hidden');
+                    themeIconLight.classList.remove('hidden');
+                } else {
+                    htmlEl.classList.remove('dark');
+                    themeIconDark.classList.remove('hidden');
+                    themeIconLight.classList.add('hidden');
+                }
+                const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+                settings.theme = theme;
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+            }
+
+            const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+            applyTheme(savedSettings.theme || 'light');
+
+            themeToggle.addEventListener('click', () => {
+                const current = htmlEl.classList.contains('dark') ? 'dark' : 'light';
+                applyTheme(current === 'dark' ? 'light' : 'dark');
+            });
+
+            // 移动端菜单
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+            document.getElementById('mobile-menu').querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+            });
+
+            // ==================== Tab 切换 ====================
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const panels = {
+                bank: document.getElementById('panel-bank'),
+                practice: document.getElementById('panel-practice'),
+                error: document.getElementById('panel-error'),
+                stats: document.getElementById('panel-stats')
+            };
+
+            function switchTab(tabName) {
+                // 隐藏所有面板
+                Object.values(panels).forEach(p => p.classList.add('hidden'));
+                panels[tabName].classList.remove('hidden');
+                // 更新按钮样式
+                tabBtns.forEach(btn => {
+                    if (btn.dataset.tab === tabName) {
+                        btn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-200');
+                        btn.classList.add('bg-primary-500', 'text-white');
+                    } else {
+                        btn.classList.remove('bg-primary-500', 'text-white');
+                        btn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-200');
+                    }
+                });
+                // 刷新对应面板
+                if (tabName === 'bank') renderBank();
+                else if (tabName === 'error') renderErrorBook();
+                else if (tabName === 'stats') renderStats();
+                else if (tabName === 'practice') resetPracticeView();
+            }
+
+            tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+            // ==================== 题库管理面板 ====================
+            function renderBank() {
+                const listDiv = document.getElementById('bank-list');
+                const emptyDiv = document.getElementById('bank-empty');
+                document.getElementById('bank-count').textContent = questionBank.length;
+                if (questionBank.length === 0) {
+                    listDiv.innerHTML = '';
+                    emptyDiv.classList.remove('hidden');
+                } else {
+                    emptyDiv.classList.add('hidden');
+                    listDiv.innerHTML = questionBank.map(q => `
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col sm:flex-row justify-between gap-3">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700">${q.type === 'single' ? '单选' : q.type === 'multiple' ? '多选' : '填空'}</span>
+                                    <span class="text-sm text-gray-500 dark:text-gray-400">ID: ${q.id.slice(-6)}</span>
+                                </div>
+                                <p class="font-medium">${escapeHtml(q.question)}</p>
+                            </div>
+                            <div class="flex items-center gap-2 self-end sm:self-center">
+                                <button class="edit-q-btn text-sm px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded hover:bg-blue-200 dark:hover:bg-blue-800 transition" data-id="${q.id}">✏️ 编辑</button>
+                                <button class="delete-q-btn text-sm px-3 py-1 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded hover:bg-red-200 dark:hover:bg-red-800 transition" data-id="${q.id}">🗑️ 删除</button>
+                            </div>
+                        </div>
+                    `).join('');
+                    // 绑定事件
+                    listDiv.querySelectorAll('.edit-q-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const id = btn.dataset.id;
+                            const q = questionBank.find(q => q.id === id);
+                            if (q) openQuestionModal(q);
+                        });
+                    });
+                    listDiv.querySelectorAll('.delete-q-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            if (confirm('确定删除这道题目吗？相关的错题记录也将移除。')) {
+                                const id = btn.dataset.id;
+                                questionBank = questionBank.filter(q => q.id !== id);
+                                errorBook = errorBook.filter(eid => eid !== id);
+                                saveBank(); saveErrors();
+                                renderBank();
+                                // 可能影响其他面板
+                            }
+                        });
+                    });
+                }
+            }
+
+            // ==================== 题目模态框逻辑 ====================
+            const modalOverlay = document.getElementById('question-modal-overlay');
+            const modalTitle = document.getElementById('modal-title');
+            const typeSelect = document.getElementById('question-type');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const optionsList = document.getElementById('options-list');
+            const addOptionBtn = document.getElementById('add-option-btn');
+            const answerContainer = document.getElementById('answer-container');
+            const answerOptionsArea = document.getElementById('answer-options-area');
+            const saveBtn = document.getElementById('save-question-btn');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const cancelBtn = document.getElementById('cancel-question-btn');
+
+            let tempOptions = []; // 临时选项数组，每个元素{text: string}
+
+            function resetModal() {
+                editingQuestionId = null;
+                modalTitle.textContent = '新增题目';
+                typeSelect.value = 'single';
+                questionText.value = '';
+                tempOptions = ['选项A', '选项B', '选项C'].map(t => ({text: t})); // 默认三个选项
+                renderOptionsAndAnswers();
+            }
+
+            function openQuestionModal(question = null) {
+                resetModal();
+                if (question) {
+                    editingQuestionId = question.id;
+                    modalTitle.textContent = '编辑题目';
+                    typeSelect.value = question.type;
+                    questionText.value = question.question;
+                    if (question.type === 'fill') {
+                        tempOptions = [];
+                    } else {
+                        tempOptions = (question.options || []).map(t => ({text: t}));
+                    }
+                    // 正确答案将在renderAnswerArea中根据类型设置
+                }
+                renderOptionsAndAnswers();
+                // 如果编辑，设置答案区域的选择
+                if (question) setAnswerAreaFromQuestion(question);
+                modalOverlay.classList.remove('hidden');
+                questionText.focus();
+            }
+
+            function renderOptionsAndAnswers() {
+                // 根据题型显示/隐藏选项容器
+                if (typeSelect.value === 'fill') {
+                    optionsContainer.classList.add('hidden');
+                } else {
+                    optionsContainer.classList.remove('hidden');
+                }
+                renderOptionsList();
+                renderAnswerArea();
+            }
+
+            function renderOptionsList() {
+                if (typeSelect.value === 'fill') return;
+                optionsList.innerHTML = tempOptions.map((opt, idx) => `
+                    <div class="option-row">
+                        <input type="text" class="option-input w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" value="${escapeHtml(opt.text)}" data-option-index="${idx}">
+                        <button type="button" class="remove-option-btn text-red-500 hover:text-red-700 p-1" data-option-index="${idx}" title="删除选项">🗑️</button>
+                    </div>
+                `).join('');
+                // 绑定输入事件更新tempOptions
+                optionsList.querySelectorAll('.option-input').forEach(input => {
+                    input.addEventListener('input', () => {
+                        const idx = parseInt(input.dataset.optionIndex);
+                        tempOptions[idx].text = input.value;
+                        // 更新后重新渲染答案区以保持同步
+                        renderAnswerAreaKeepSelection();
+                    });
+                });
+                optionsList.querySelectorAll('.remove-option-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = parseInt(btn.dataset.optionIndex);
+                        if (tempOptions.length <= 1) return alert('至少保留一个选项');
+                        tempOptions.splice(idx, 1);
+                        renderOptionsAndAnswers();
+                    });
+                });
+            }
+
+            addOptionBtn.addEventListener('click', () => {
+                if (typeSelect.value === 'fill') return;
+                tempOptions.push({text: '新选项'});
+                renderOptionsAndAnswers();
+            });
+
+            typeSelect.addEventListener('change', () => {
+                if (typeSelect.value === 'fill') {
+                    tempOptions = [];
+                } else if (tempOptions.length === 0) {
+                    tempOptions = ['选项A', '选项B'].map(t => ({text: t}));
+                }
+                renderOptionsAndAnswers();
+            });
+
+            // 记录当前答案区选中状态（用于选项变化后恢复）
+            let currentAnswerState = null;
+            function captureAnswerState() {
+                if (typeSelect.value === 'single') {
+                    const selected = document.querySelector('input[name="single-answer"]:checked');
+                    currentAnswerState = selected ? selected.value : null;
+                } else if (typeSelect.value === 'multiple') {
+                    const checked = Array.from(document.querySelectorAll('input[name="multi-answer"]:checked')).map(el => el.value);
+                    currentAnswerState = checked;
+                } else {
+                    currentAnswerState = document.getElementById('fill-answer-input')?.value || '';
+                }
+            }
+
+            function renderAnswerArea() {
+                captureAnswerState(); // 在重新渲染前保存
+                if (typeSelect.value === 'single') {
+                    answerOptionsArea.innerHTML = tempOptions.map((opt, idx) => `
+                        <label class="flex items-center gap-2 p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <input type="radio" name="single-answer" value="${idx}" class="form-radio" ${currentAnswerState === String(idx) ? 'checked' : ''}>
+                            <span>${escapeHtml(opt.text)}</span>
+                        </label>
+                    `).join('');
+                } else if (typeSelect.value === 'multiple') {
+                    answerOptionsArea.innerHTML = tempOptions.map((opt, idx) => `
+                        <label class="flex items-center gap-2 p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <input type="checkbox" name="multi-answer" value="${idx}" class="form-checkbox" ${Array.isArray(currentAnswerState) && currentAnswerState.includes(String(idx)) ? 'checked' : ''}>
+                            <span>${escapeHtml(opt.text)}</span>
+                        </label>
+                    `).join('');
+                } else { // 填空
+                    answerOptionsArea.innerHTML = `<input type="text" id="fill-answer-input" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="输入正确答案" value="${escapeHtml(currentAnswerState || '')}">`;
+                }
+                currentAnswerState = null; // 清除临时状态
+            }
+
+            function renderAnswerAreaKeepSelection() {
+                captureAnswerState();
+                renderAnswerArea();
+            }
+
+            function setAnswerAreaFromQuestion(question) {
+                if (question.type === 'single') {
+                    const idx = question.options.indexOf(question.answer);
+                    currentAnswerState = idx !== -1 ? String(idx) : null;
+                } else if (question.type === 'multiple') {
+                    currentAnswerState = question.answer.map(a => String(question.options.indexOf(a)));
+                } else {
+                    currentAnswerState = question.answer || '';
+                }
+                renderAnswerArea();
+            }
+
+            // 获取当前模态框中的答案
+            function getAnswerFromModal() {
+                const type = typeSelect.value;
+                if (type === 'single') {
+                    const selected = document.querySelector('input[name="single-answer"]:checked');
+                    if (!selected) return null;
+                    const idx = parseInt(selected.value);
+                    return tempOptions[idx].text;
+                } else if (type === 'multiple') {
+                    const checked = Array.from(document.querySelectorAll('input[name="multi-answer"]:checked'));
+                    if (checked.length === 0) return [];
+                    return checked.map(el => tempOptions[parseInt(el.value)].text);
+                } else {
+                    const input = document.getElementById('fill-answer-input');
+                    return input ? input.value.trim() : '';
+                }
+            }
+
+            function validateModal() {
+                if (!questionText.value.trim()) { alert('请输入题目内容'); return false; }
+                if (typeSelect.value !== 'fill') {
+                    if (tempOptions.length === 0) { alert('请至少添加一个选项'); return false; }
+                    if (tempOptions.some(opt => !opt.text.trim())) { alert('选项不能为空'); return false; }
+                }
+                const answer = getAnswerFromModal();
+                if (typeSelect.value === 'single' && !answer) { alert('请选择正确答案'); return false; }
+                if (typeSelect.value === 'multiple' && (answer.length === 0)) { alert('请至少选择一个正确答案'); return false; }
+                if (typeSelect.value === 'fill' && answer === '') { alert('请输入正确答案'); return false; }
+                return true;
+            }
+
+            saveBtn.addEventListener('click', () => {
+                if (!validateModal()) return;
+                const type = typeSelect.value;
+                const questionContent = questionText.value.trim();
+                const answer = getAnswerFromModal();
+                const now = new Date().toISOString();
+                const questionObj = {
+                    id: editingQuestionId || generateId(),
+                    type,
+                    question: questionContent,
+                    options: type !== 'fill' ? tempOptions.map(opt => opt.text.trim()) : [],
+                    answer: answer,
+                    updatedAt: now
+                };
+
+                if (editingQuestionId) {
+                    // 更新
+                    const index = questionBank.findIndex(q => q.id === editingQuestionId);
+                    if (index !== -1) {
+                        questionBank[index] = questionObj;
+                    }
+                } else {
+                    questionBank.unshift(questionObj);
+                }
+                saveBank();
+                modalOverlay.classList.add('hidden');
+                renderBank();
+            });
+
+            closeModalBtn.addEventListener('click', () => modalOverlay.classList.add('hidden'));
+            cancelBtn.addEventListener('click', () => modalOverlay.classList.add('hidden'));
+            modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) modalOverlay.classList.add('hidden'); });
+            document.getElementById('open-add-question-modal').addEventListener('click', () => openQuestionModal());
+
+            // ==================== 刷题面板逻辑 ====================
+            const startBtn = document.getElementById('start-practice-btn');
+            const practiceContainer = document.getElementById('practice-container');
+            const practiceEmpty = document.getElementById('practice-empty');
+            const randomOrderCheck = document.getElementById('random-order');
+            const progressText = document.getElementById('progress-text');
+            const practiceTypeBadge = document.getElementById('practice-type-badge');
+            const practiceQuestionEl = document.getElementById('practice-question');
+            const practiceOptionsEl = document.getElementById('practice-options');
+            const prevBtn = document.getElementById('prev-question-btn');
+            const nextBtn = document.getElementById('next-question-btn');
+            const submitBtn = document.getElementById('submit-answer-btn');
+            const feedbackDiv = document.getElementById('answer-feedback');
+
+            function resetPracticeView() {
+                practiceContainer.classList.add('hidden');
+                practiceEmpty.classList.add('hidden');
+                if (questionBank.length === 0) {
+                    practiceEmpty.classList.remove('hidden');
+                } else {
+                    practiceEmpty.classList.add('hidden');
+                }
+                // 不清除用户答案，因为可能是从其他tab返回
+            }
+
+            function preparePractice() {
+                if (questionBank.length === 0) {
+                    alert('题库为空，请先添加题目');
+                    return;
+                }
+                // 复制题库
+                practiceQuestions = [...questionBank];
+                if (randomOrderCheck.checked) {
+                    // 随机打乱
+                    for (let i = practiceQuestions.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [practiceQuestions[i], practiceQuestions[j]] = [practiceQuestions[j], practiceQuestions[i]];
+                    }
+                }
+                currentIndex = 0;
+                userAnswers = {}; // 重置记录
+                feedbackDiv.classList.add('hidden');
+                practiceContainer.classList.remove('hidden');
+                practiceEmpty.classList.add('hidden');
+                renderQuestion(currentIndex);
+            }
+
+            function renderQuestion(index) {
+                if (!practiceQuestions.length || index < 0 || index >= practiceQuestions.length) return;
+                const q = practiceQuestions[index];
+                progressText.textContent = `第 ${index+1}/${practiceQuestions.length} 题`;
+                practiceTypeBadge.textContent = q.type === 'single' ? '单选题' : q.type === 'multiple' ? '多选题' : '填空题';
+                practiceQuestionEl.innerHTML = escapeHtml(q.question);
+                // 渲染选项
+                if (q.type === 'fill') {
+                    practiceOptionsEl.innerHTML = `<input type="text" id="fill-practice-input" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="请输入你的答案">`;
+                } else {
+                    let html = '';
+                    q.options.forEach((opt, idx) => {
+                        if (q.type === 'single') {
+                            html += `<label class="flex items-center gap-2 p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700"><input type="radio" name="practice-option" value="${idx}" class="form-radio"> <span>${escapeHtml(opt)}</span></label>`;
+                        } else { // 多选
+                            html += `<label class="flex items-center gap-2 p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700"><input type="checkbox" name="practice-option" value="${idx}" class="form-checkbox"> <span>${escapeHtml(opt)}</span></label>`;
+                        }
+                    });
+                    practiceOptionsEl.innerHTML = html;
+                }
+                // 恢复用户已选择的答案（如果有）
+                restoreUserAnswer(index);
+                // 按钮状态
+                prevBtn.disabled = (index === 0);
+                nextBtn.disabled = (index === practiceQuestions.length - 1);
+                feedbackDiv.classList.add('hidden');
+            }
+
+            function restoreUserAnswer(index) {
+                const answer = userAnswers[index];
+                if (answer === undefined) return;
+                const q = practiceQuestions[index];
+                if (q.type === 'fill') {
+                    const input = document.getElementById('fill-practice-input');
+                    if (input) input.value = answer;
+                } else if (q.type === 'single') {
+                    const radio = document.querySelector(`input[name="practice-option"][value="${answer}"]`);
+                    if (radio) radio.checked = true;
+                } else if (q.type === 'multiple' && Array.isArray(answer)) {
+                    const checkboxes = document.querySelectorAll('input[name="practice-option"]');
+                    checkboxes.forEach(cb => {
+                        cb.checked = answer.includes(cb.value);
+                    });
+                }
+            }
+
+            function getUserAnswerNow() {
+                const q = practiceQuestions[currentIndex];
+                if (q.type === 'fill') {
+                    const input = document.getElementById('fill-practice-input');
+                    return input ? input.value.trim() : '';
+                } else if (q.type === 'single') {
+                    const selected = document.querySelector('input[name="practice-option"]:checked');
+                    return selected ? selected.value : null; // 存储选项索引字符串
+                } else if (q.type === 'multiple') {
+                    const checked = Array.from(document.querySelectorAll('input[name="practice-option"]:checked')).map(el => el.value);
+                    return checked; // 字符串数组索引
+                }
+            }
+
+            function checkAnswer(userAns, question) {
+                if (userAns === null || userAns === '' || (Array.isArray(userAns) && userAns.length === 0)) return false;
+                if (question.type === 'single') {
+                    const correctIndex = question.options.indexOf(question.answer);
+                    return String(correctIndex) === userAns;
+                } else if (question.type === 'multiple') {
+                    const correctIndices = question.answer.map(a => String(question.options.indexOf(a)));
+                    const userIndices = userAns.map(String);
+                    if (correctIndices.length !== userIndices.length) return false;
+                    return correctIndices.every(i => userIndices.includes(i));
+                } else { // 填空
+                    return userAns.toLowerCase() === question.answer.toLowerCase();
+                }
+            }
+
+            function submitCurrentAnswer() {
+                const q = practiceQuestions[currentIndex];
+                const userAns = getUserAnswerNow();
+                if (userAns === null || (Array.isArray(userAns) && userAns.length === 0)) {
+                    alert('请先作答');
+                    return;
+                }
+                // 保存答案
+                userAnswers[currentIndex] = userAns;
+                const isCorrect = checkAnswer(userAns, q);
+                // 更新统计
+                stats.total++;
+                if (isCorrect) {
+                    stats.correct++;
+                } else {
+                    // 加入错题本（如果不存在）
+                    if (!errorBook.includes(q.id)) {
+                        errorBook.push(q.id);
+                        saveErrors();
+                    }
+                }
+                saveStats();
+                // 显示反馈
+                feedbackDiv.classList.remove('hidden');
+                feedbackDiv.innerHTML = isCorrect ? '✅ 回答正确！' : '❌ 回答错误，正确答案已标出';
+                if (isCorrect) {
+                    feedbackDiv.className = 'mt-4 p-3 rounded-lg text-green-700 bg-green-100 dark:bg-green-900 dark:text-green-300';
+                } else {
+                    feedbackDiv.className = 'mt-4 p-3 rounded-lg text-red-700 bg-red-100 dark:bg-red-900 dark:text-red-300';
+                    // 高亮正确答案
+                    if (q.type === 'single') {
+                        const correctRadio = document.querySelector(`input[name="practice-option"][value="${question.options.indexOf(q.answer)}"]`);
+                        if (correctRadio) correctRadio.parentElement.classList.add('text-green-600', 'font-bold');
+                    } else if (q.type === 'multiple') {
+                        const correctIndices = q.answer.map(a => q.options.indexOf(a));
+                        correctIndices.forEach(idx => {
+                            const cb = document.querySelector(`input[name="practice-option"][value="${idx}"]`);
+                            if (cb) cb.parentElement.classList.add('text-green-600', 'font-bold');
+                        });
+                    } else {
+                        // 填空显示答案
+                        feedbackDiv.innerHTML += `<br>正确答案：${escapeHtml(q.answer)}`;
+                    }
+                }
+                // 禁用提交按钮和选项修改（可选）
+                submitBtn.disabled = true;
+                // 单选/多选 disable 选项
+                document.querySelectorAll('input[name="practice-option"]').forEach(el => el.disabled = true);
+                if (q.type === 'fill') {
+                    document.getElementById('fill-practice-input').disabled = true;
+                }
+            }
+
+            submitBtn.addEventListener('click', submitCurrentAnswer);
+
+            function goToQuestion(index) {
+                currentIndex = index;
+                renderQuestion(index);
+                submitBtn.disabled = false; // 重新启用提交
+                // 恢复选项可用性
+                const q = practiceQuestions[index];
+                document.querySelectorAll('input[name="practice-option"]').forEach(el => el.disabled = false);
+                if (q.type === 'fill') {
+                    const fillInput = document.getElementById('fill-practice-input');
+                    if (fillInput) fillInput.disabled = false;
+                }
+            }
+
+            prevBtn.addEventListener('click', () => { if (currentIndex > 0) goToQuestion(currentIndex - 1); });
+            nextBtn.addEventListener('click', () => { if (currentIndex < practiceQuestions.length - 1) goToQuestion(currentIndex + 1); });
+
+            startBtn.addEventListener('click', preparePractice);
+
+            // ==================== 错题本面板 ====================
+            function renderErrorBook() {
+                const listDiv = document.getElementById('error-list');
+                const emptyDiv = document.getElementById('error-empty');
+                const countSpan = document.getElementById('error-count');
+                // 过滤出实际存在的错题
+                const validErrors = errorBook.map(id => questionBank.find(q => q.id === id)).filter(Boolean);
+                countSpan.textContent = validErrors.length;
+                if (validErrors.length === 0) {
+                    listDiv.innerHTML = '';
+                    emptyDiv.classList.remove('hidden');
+                } else {
+                    emptyDiv.classList.add('hidden');
+                    listDiv.innerHTML = validErrors.map(q => `
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-5">
+                            <div class="flex justify-between items-start mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300">错题</span>
+                                    <span class="text-sm text-gray-500">${q.type === 'single' ? '单选' : q.type === 'multiple' ? '多选' : '填空'}</span>
+                                </div>
+                                <button class="remove-error-btn text-gray-400 hover:text-red-500" data-id="${q.id}" title="移出错题本">✕</button>
+                            </div>
+                            <p class="font-medium">${escapeHtml(q.question)}</p>
+                            <p class="text-sm mt-2 text-gray-600 dark:text-gray-400">正确答案：${Array.isArray(q.answer) ? q.answer.join('；') : q.answer}</p>
+                        </div>
+                    `).join('');
+                    listDiv.querySelectorAll('.remove-error-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const id = btn.dataset.id;
+                            errorBook = errorBook.filter(eid => eid !== id);
+                            saveErrors();
+                            renderErrorBook();
+                        });
+                    });
+                }
+            }
+
+            document.getElementById('clear-error-book').addEventListener('click', () => {
+                if (confirm('确定清空所有错题记录吗？')) {
+                    errorBook = [];
+                    saveErrors();
+                    renderErrorBook();
+                }
+            });
+
+            // ==================== 统计面板 ====================
+            function renderStats() {
+                document.getElementById('stat-total').textContent = stats.total;
+                document.getElementById('stat-correct').textContent = stats.correct;
+                const accuracy = stats.total === 0 ? 0 : Math.round((stats.correct / stats.total) * 100);
+                document.getElementById('stat-accuracy').textContent = accuracy + '%';
+            }
+
+            document.getElementById('reset-stats').addEventListener('click', () => {
+                if (confirm('确定重置所有统计数据吗？')) {
+                    stats = { total: 0, correct: 0 };
+                    saveStats();
+                    renderStats();
+                }
+            });
+
+            // ==================== 初始化 ====================
+            loadAllData();
+            switchTab('bank'); // 默认显示题库管理
+            // 同时预渲染统计
+            renderStats();
+        })();
+    </script>
+</body>
+</html>

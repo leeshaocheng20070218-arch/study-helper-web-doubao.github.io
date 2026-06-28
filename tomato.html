@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄钟 · StudyHelper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: {} } }
+    </script>
+    <!-- 防止主题闪烁 -->
+    <script>
+        (function() {
+            const settings = JSON.parse(localStorage.getItem('studyhelper_settings') || '{}');
+            if (settings.theme === 'dark') document.documentElement.classList.add('dark');
+        })();
+    </script>
+    <style>
+        html { transition: background-color 0.3s, color 0.3s; }
+        body { padding-top: 64px; }
+        /* 计时器数字样式 */
+        #timer-display {
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum";
+            letter-spacing: 0.05em;
+        }
+        .pulse-ring {
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+
+    <!-- ========== 全局导航栏（与其他页面一致） ========== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-md bg-opacity-90 dark:bg-opacity-90 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">📚</span>
+                    <a href="index.html" class="text-xl font-bold text-primary-600 dark:text-primary-400">StudyHelper</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="index.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">首页</a>
+                    <a href="notes.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">笔记</a>
+                    <a href="practice.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">刷题</a>
+                    <a href="tomato.html" class="px-3 py-2 rounded-md text-sm font-medium bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300">番茄钟</a>
+                    <a href="vocabulary.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">单词本</a>
+                    <a href="reader.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">阅读器</a>
+                    <a href="toolbox.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">工具箱</a>
+                    <a href="settings.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">设置</a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none">
+                        <span id="theme-icon-dark" class="hidden dark:inline text-xl">🌙</span>
+                        <span id="theme-icon-light" class="inline dark:hidden text-xl">☀️</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 border-t dark:border-gray-700">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">首页</a>
+                <a href="notes.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">笔记</a>
+                <a href="practice.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">刷题</a>
+                <a href="tomato.html" class="block px-3 py-2 rounded-md text-base font-medium bg-primary-100 dark:bg-primary-900 text-primary-700">番茄钟</a>
+                <a href="vocabulary.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">单词本</a>
+                <a href="reader.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">阅读器</a>
+                <a href="toolbox.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">工具箱</a>
+                <a href="settings.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">设置</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== 主内容 ========== -->
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 计时器区域 -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 sm:p-10 mb-8 text-center">
+            <!-- 状态标识 -->
+            <div id="session-label" class="text-sm font-semibold uppercase tracking-wider mb-4 text-primary-600 dark:text-primary-400">
+                🍅 专注时间
+            </div>
+
+            <!-- 倒计时显示 -->
+            <div class="text-7xl sm:text-8xl font-extrabold mb-8 text-gray-900 dark:text-white" id="timer-display">
+                25:00
+            </div>
+
+            <!-- 控制按钮组 -->
+            <div class="flex justify-center items-center gap-4 flex-wrap">
+                <button id="start-pause-btn" class="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white rounded-xl font-semibold text-lg shadow-lg transition transform active:scale-95">
+                    ▶️ 开始
+                </button>
+                <button id="reset-btn" class="px-5 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-xl font-medium text-gray-700 dark:text-gray-200 transition active:scale-95">
+                    ↩️ 重置
+                </button>
+            </div>
+
+            <!-- 全屏专注按钮 -->
+            <div class="mt-6">
+                <button id="fullscreen-btn" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 transition">
+                    ⛶ 全屏专注模式
+                </button>
+            </div>
+
+            <!-- 完成提示信息 -->
+            <div id="completion-message" class="mt-6 text-green-600 dark:text-green-400 font-medium hidden">
+                ✅ 一个番茄钟完成！休息一下吧。
+            </div>
+        </div>
+
+        <!-- 设置与统计卡片 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <!-- 时长设置 -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-6">
+                <h3 class="text-lg font-semibold mb-4">⚙️ 时长设置</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm mb-1">学习时长 (分钟)</label>
+                        <input type="number" id="study-minutes" min="1" max="120" value="25" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-1">休息时长 (分钟)</label>
+                        <input type="number" id="break-minutes" min="1" max="60" value="5" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <button id="apply-settings-btn" class="w-full py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-lg text-sm font-medium transition">应用设置</button>
+                </div>
+            </div>
+
+            <!-- 专注统计 -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-6">
+                <h3 class="text-lg font-semibold mb-4">📊 专注统计</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">今日</p>
+                        <p id="today-focus" class="text-2xl font-bold mt-1">0 分钟</p>
+                    </div>
+                    <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <p class="text-xs text-gray-500 dark:text-gray-400">累计</p>
+                        <p id="total-focus" class="text-2xl font-bold mt-1">0 分钟</p>
+                    </div>
+                </div>
+                <!-- 最近几条记录 -->
+                <div class="mt-4">
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">最近完成</p>
+                    <div id="recent-records" class="text-sm space-y-1 max-h-32 overflow-y-auto">
+                        <!-- 动态填充 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        (function() {
+            // ==================== 存储键 ====================
+            const POMODORO_KEY = 'studyhelper_pomodoro';
+            const SETTINGS_KEY = 'studyhelper_settings';
+
+            // ==================== 全局状态 ====================
+            let timerInterval = null;
+            let remainingSeconds = 0;       // 当前剩余秒数
+            let isRunning = false;
+            let currentSession = 'study';   // 'study' 或 'break'
+            let isCompleted = false;        // 是否已完成（停止计时）
+
+            // 用户设置的时长（分钟）
+            let studyMinutes = 25;
+            let breakMinutes = 5;
+
+            // 专注记录数组 [{ date: 'YYYY-MM-DD', duration: 分钟, timestamp: ISO }]
+            let pomodoroRecords = [];
+
+            // ==================== DOM 元素 ====================
+            const sessionLabel = document.getElementById('session-label');
+            const timerDisplay = document.getElementById('timer-display');
+            const startPauseBtn = document.getElementById('start-pause-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const completionMsg = document.getElementById('completion-message');
+            const studyInput = document.getElementById('study-minutes');
+            const breakInput = document.getElementById('break-minutes');
+            const applySettingsBtn = document.getElementById('apply-settings-btn');
+            const todayFocusEl = document.getElementById('today-focus');
+            const totalFocusEl = document.getElementById('total-focus');
+            const recentRecordsEl = document.getElementById('recent-records');
+
+            // ==================== 初始化数据 ====================
+            function loadRecords() {
+                try {
+                    const data = localStorage.getItem(POMODORO_KEY);
+                    pomodoroRecords = data ? JSON.parse(data) : [];
+                } catch (e) {
+                    pomodoroRecords = [];
+                }
+            }
+
+            function saveRecords() {
+                localStorage.setItem(POMODORO_KEY, JSON.stringify(pomodoroRecords));
+            }
+
+            // 添加一条专注记录
+            function addRecord(durationMinutes) {
+                const now = new Date();
+                const dateStr = now.toISOString().split('T')[0]; // YYYY-MM-DD
+                pomodoroRecords.push({
+                    date: dateStr,
+                    duration: durationMinutes,
+                    timestamp: now.toISOString()
+                });
+                saveRecords();
+                renderStats();
+            }
+
+            // 计算今日及累计专注分钟
+            function getFocusStats() {
+                const today = new Date().toISOString().split('T')[0];
+                let todayMin = 0;
+                let totalMin = 0;
+                pomodoroRecords.forEach(rec => {
+                    totalMin += rec.duration || 0;
+                    if (rec.date === today) {
+                        todayMin += rec.duration || 0;
+                    }
+                });
+                return { today: todayMin, total: totalMin };
+            }
+
+            // 格式化分钟为显示文本
+            function formatMinutes(min) {
+                if (min >= 60) {
+                    const h = Math.floor(min / 60);
+                    const m = min % 60;
+                    return `${h} 小时 ${m > 0 ? m + ' 分钟' : ''}`;
+                }
+                return `${min} 分钟`;
+            }
+
+            // 渲染统计区域
+            function renderStats() {
+                const stats = getFocusStats();
+                todayFocusEl.textContent = formatMinutes(stats.today);
+                totalFocusEl.textContent = formatMinutes(stats.total);
+
+                // 最近5条记录
+                const recent = [...pomodoroRecords].reverse().slice(0, 5);
+                if (recent.length === 0) {
+                    recentRecordsEl.innerHTML = '<span class="text-gray-400 dark:text-gray-500">暂无记录</span>';
+                } else {
+                    recentRecordsEl.innerHTML = recent.map(rec => {
+                        const time = new Date(rec.timestamp).toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit' });
+                        return `<div class="flex justify-between"><span>🍅 ${rec.duration} 分钟</span><span class="text-gray-400 dark:text-gray-500">${rec.date} ${time}</span></div>`;
+                    }).join('');
+                }
+            }
+
+            // ==================== 计时器核心逻辑 ====================
+            // 格式化剩余秒数为 mm:ss
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            // 根据当前会话更新显示和状态文本
+            function updateSessionDisplay() {
+                if (currentSession === 'study') {
+                    sessionLabel.innerHTML = '🍅 专注时间';
+                    sessionLabel.className = 'text-sm font-semibold uppercase tracking-wider mb-4 text-primary-600 dark:text-primary-400';
+                } else {
+                    sessionLabel.innerHTML = '☕ 休息时间';
+                    sessionLabel.className = 'text-sm font-semibold uppercase tracking-wider mb-4 text-green-600 dark:text-green-400';
+                }
+            }
+
+            // 重置计时器到初始状态（不自动开始）
+            function resetTimer() {
+                stopTimer();
+                remainingSeconds = studyMinutes * 60;
+                currentSession = 'study';
+                isCompleted = false;
+                timerDisplay.textContent = formatTime(remainingSeconds);
+                startPauseBtn.textContent = '▶️ 开始';
+                completionMsg.classList.add('hidden');
+                updateSessionDisplay();
+            }
+
+            // 切换到休息模式
+            function switchToBreak() {
+                currentSession = 'break';
+                remainingSeconds = breakMinutes * 60;
+                isCompleted = false;
+                timerDisplay.textContent = formatTime(remainingSeconds);
+                startPauseBtn.textContent = '▶️ 开始';
+                completionMsg.classList.add('hidden');
+                updateSessionDisplay();
+                // 如果之前是运行状态，自动开始休息倒计时（可选，根据需求，这里为了体验，自动开始）
+                // 但用户可能希望手动开始，我们保持手动，提供选项；为了符合“时间结束提醒后自动切换休息并开始”，可以加上参数
+            }
+
+            // 停止计时器（清除interval）
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                isRunning = false;
+            }
+
+            // 计时器tick
+            function tick() {
+                if (remainingSeconds <= 0) {
+                    // 计时结束
+                    stopTimer();
+                    isCompleted = true;
+                    // 如果是学习阶段完成，记录时长
+                    if (currentSession === 'study') {
+                        // 记录整个学习时长（原定时长，未提前中断）
+                        addRecord(studyMinutes);
+                        // 显示完成消息
+                        completionMsg.classList.remove('hidden');
+                        // 切换到休息阶段，但不自动开始（根据常见设计，可自动开始休息）
+                        // 这里我们自动切换到休息并开始倒计时，体现流畅
+                        switchToBreak();
+                        startTimer(); // 自动开始休息倒计时
+                    } else {
+                        // 休息结束，切换到学习，但不自动开始（等待用户手动开始）
+                        currentSession = 'study';
+                        remainingSeconds = studyMinutes * 60;
+                        isCompleted = false;
+                        timerDisplay.textContent = formatTime(remainingSeconds);
+                        startPauseBtn.textContent = '▶️ 开始';
+                        updateSessionDisplay();
+                        // 可以震动或通知（浏览器不支持时静默）
+                        if (navigator.vibrate) navigator.vibrate(200);
+                    }
+                    // 播放提示音（简单beep，如果有AudioContext）
+                    try {
+                        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                        const oscillator = audioCtx.createOscillator();
+                        const gainNode = audioCtx.createGain();
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioCtx.destination);
+                        oscillator.frequency.value = 800;
+                        gainNode.gain.value = 0.1;
+                        oscillator.start();
+                        setTimeout(() => {
+                            oscillator.stop();
+                            audioCtx.close();
+                        }, 200);
+                    } catch (e) {}
+                    return;
+                }
+                remainingSeconds--;
+                timerDisplay.textContent = formatTime(remainingSeconds);
+            }
+
+            // 开始计时
+            function startTimer() {
+                if (isRunning) return;
+                // 如果已经完成并且是学习阶段，重置？由reset处理
+                if (isCompleted && currentSession === 'study') {
+                    resetTimer();
+                }
+                stopTimer(); // 确保清除旧interval
+                isRunning = true;
+                startPauseBtn.textContent = '⏸️ 暂停';
+                timerInterval = setInterval(tick, 1000);
+            }
+
+            // 暂停
+            function pauseTimer() {
+                stopTimer();
+                startPauseBtn.textContent = '▶️ 继续';
+            }
+
+            // 开始/暂停按钮事件
+            startPauseBtn.addEventListener('click', () => {
+                if (isRunning) {
+                    pauseTimer();
+                } else {
+                    // 如果已经完成但没重置，提示重置
+                    if (isCompleted && currentSession === 'study') {
+                        resetTimer();
+                    }
+                    startTimer();
+                }
+            });
+
+            // 重置按钮
+            resetBtn.addEventListener('click', () => {
+                stopTimer();
+                resetTimer();
+            });
+
+            // ==================== 设置应用 ====================
+            applySettingsBtn.addEventListener('click', () => {
+                const newStudy = parseInt(studyInput.value);
+                const newBreak = parseInt(breakInput.value);
+                if (isNaN(newStudy) || newStudy < 1 || newStudy > 120) {
+                    alert('学习时长请输入1-120之间的整数');
+                    return;
+                }
+                if (isNaN(newBreak) || newBreak < 1 || newBreak > 60) {
+                    alert('休息时长请输入1-60之间的整数');
+                    return;
+                }
+                studyMinutes = newStudy;
+                breakMinutes = newBreak;
+                // 如果当前没有在运行，重置计时器到新的学习时长
+                if (!isRunning) {
+                    remainingSeconds = studyMinutes * 60;
+                    currentSession = 'study';
+                    timerDisplay.textContent = formatTime(remainingSeconds);
+                    updateSessionDisplay();
+                } else {
+                    // 正在运行中，询问是否要重置（简单起见，直接重置）
+                    if (confirm('修改时长将重置当前计时，确定吗？')) {
+                        stopTimer();
+                        remainingSeconds = studyMinutes * 60;
+                        currentSession = 'study';
+                        timerDisplay.textContent = formatTime(remainingSeconds);
+                        startPauseBtn.textContent = '▶️ 开始';
+                        isRunning = false;
+                        updateSessionDisplay();
+                    }
+                }
+            });
+
+            // 输入框变化时，自动保存设置到本地存储（可选）
+            studyInput.addEventListener('change', () => {
+                // 可保存设置
+            });
+            breakInput.addEventListener('change', () => {
+                // 可保存设置
+            });
+
+            // ==================== 全屏专注模式 ====================
+            fullscreenBtn.addEventListener('click', () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => {
+                        alert('全屏模式启动失败，请手动按F11');
+                    });
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    }
+                }
+            });
+
+            // ==================== 主题切换 ====================
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIconDark = document.getElementById('theme-icon-dark');
+            const themeIconLight = document.getElementById('theme-icon-light');
+            const htmlEl = document.documentElement;
+
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    htmlEl.classList.add('dark');
+                    themeIconDark.classList.add('hidden');
+                    themeIconLight.classList.remove('hidden');
+                } else {
+                    htmlEl.classList.remove('dark');
+                    themeIconDark.classList.remove('hidden');
+                    themeIconLight.classList.add('hidden');
+                }
+                const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+                settings.theme = theme;
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+            }
+
+            const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+            applyTheme(savedSettings.theme || 'light');
+
+            themeToggle.addEventListener('click', () => {
+                const current = htmlEl.classList.contains('dark') ? 'dark' : 'light';
+                applyTheme(current === 'dark' ? 'light' : 'dark');
+            });
+
+            // 移动端菜单
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+            document.getElementById('mobile-menu').querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+            });
+
+            // ==================== 页面初始化 ====================
+            function init() {
+                loadRecords();
+                // 可以加载用户之前保存的时长设置（如果保存过）
+                const savedPomodoroSettings = JSON.parse(localStorage.getItem('pomodoro_settings') || '{}');
+                if (savedPomodoroSettings.study) {
+                    studyMinutes = savedPomodoroSettings.study;
+                    studyInput.value = studyMinutes;
+                }
+                if (savedPomodoroSettings.break) {
+                    breakMinutes = savedPomodoroSettings.break;
+                    breakInput.value = breakMinutes;
+                }
+                remainingSeconds = studyMinutes * 60;
+                timerDisplay.textContent = formatTime(remainingSeconds);
+                updateSessionDisplay();
+                renderStats();
+            }
+
+            // 保存设置到localStorage
+            function savePomodoroSettings() {
+                localStorage.setItem('pomodoro_settings', JSON.stringify({
+                    study: studyMinutes,
+                    break: breakMinutes
+                }));
+            }
+
+            // 修改applySettings时保存
+            const origApply = applySettingsBtn.addEventListener;
+            applySettingsBtn.addEventListener('click', function() {
+                // 在原有逻辑后添加
+                setTimeout(savePomodoroSettings, 0);
+            });
+
+            // 也监听input变化来保存（可选）
+            studyInput.addEventListener('change', savePomodoroSettings);
+            breakInput.addEventListener('change', savePomodoroSettings);
+
+            init();
+
+            // 页面卸载时，如果计时器在运行，可以考虑提示或保存状态（此处省略）
+        })();
+    </script>
+</body>
+</html>

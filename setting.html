@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置 · StudyHelper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: {} } }
+    </script>
+    <!-- 防止主题闪烁 -->
+    <script>
+        (function() {
+            const settings = JSON.parse(localStorage.getItem('studyhelper_settings') || '{}');
+            if (settings.theme === 'dark') document.documentElement.classList.add('dark');
+        })();
+    </script>
+    <style>
+        html { transition: background-color 0.3s, color 0.3s; }
+        body { padding-top: 64px; }
+        .action-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .action-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+        .dark .action-card:hover { box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+
+    <!-- ========== 全局导航栏 ========== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-md bg-opacity-90 dark:bg-opacity-90 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">📚</span>
+                    <a href="index.html" class="text-xl font-bold text-primary-600 dark:text-primary-400">StudyHelper</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="index.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">首页</a>
+                    <a href="notes.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">笔记</a>
+                    <a href="practice.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">刷题</a>
+                    <a href="tomato.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">番茄钟</a>
+                    <a href="wordbook.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">单词本</a>
+                    <a href="readfile.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">阅读器</a>
+                    <a href="tools.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">工具箱</a>
+                    <a href="settings.html" class="px-3 py-2 rounded-md text-sm font-medium bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300">设置</a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none">
+                        <span id="theme-icon-dark" class="hidden dark:inline text-xl">🌙</span>
+                        <span id="theme-icon-light" class="inline dark:hidden text-xl">☀️</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 border-t dark:border-gray-700">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">首页</a>
+                <a href="notes.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">笔记</a>
+                <a href="practice.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">刷题</a>
+                <a href="tomato.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">番茄钟</a>
+                <a href="wordbook.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">单词本</a>
+                <a href="readfile.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">阅读器</a>
+                <a href="tools.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">工具箱</a>
+                <a href="settings.html" class="block px-3 py-2 rounded-md text-base font-medium bg-primary-100 dark:bg-primary-900 text-primary-700">设置</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== 主内容 ========== -->
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h1 class="text-3xl font-bold mb-8">⚙️ 设置</h1>
+
+        <!-- 数据备份卡片 -->
+        <div class="action-card bg-white dark:bg-gray-800 rounded-xl shadow p-6 mb-6">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-semibold mb-2">💾 数据备份</h2>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">导出网站的所有数据为 JSON 文件，保存到本地作为备份。</p>
+                </div>
+                <button id="export-btn" class="px-5 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-lg font-medium shadow transition whitespace-nowrap">
+                    📥 导出备份
+                </button>
+            </div>
+        </div>
+
+        <!-- 数据清空卡片 -->
+        <div class="action-card bg-white dark:bg-gray-800 rounded-xl shadow p-6 mb-6">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-semibold mb-2">🗑️ 清空数据</h2>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">删除所有笔记、题库、单词、番茄记录等数据，此操作不可恢复。</p>
+                </div>
+                <button id="clear-data-btn" class="px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium shadow transition whitespace-nowrap">
+                    ⚠️ 清空所有数据
+                </button>
+            </div>
+        </div>
+
+        <!-- 主题切换卡片 -->
+        <div class="action-card bg-white dark:bg-gray-800 rounded-xl shadow p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-3">🎨 主题模式</h2>
+            <div class="flex items-center gap-4">
+                <button id="light-theme-btn" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 font-medium hover:bg-gray-100 dark:hover:bg-gray-600 transition">
+                    ☀️ 浅色
+                </button>
+                <button id="dark-theme-btn" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-200 font-medium hover:bg-gray-300 dark:hover:bg-gray-500 transition">
+                    🌙 暗黑
+                </button>
+            </div>
+        </div>
+
+        <!-- 关于说明 -->
+        <div class="action-card bg-white dark:bg-gray-800 rounded-xl shadow p-6">
+            <h2 class="text-xl font-semibold mb-3">📖 关于 StudyHelper</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                StudyHelper 是一个纯前端学习辅助工具集，包含笔记、刷题、番茄钟、单词本、文本阅读器与实用小工具。
+                所有数据仅存储在您的浏览器本地缓存中，不会上传至任何服务器，安全可靠。
+                <br>您可以随时通过本页导出数据备份，或清空数据重新开始。
+            </p>
+        </div>
+    </main>
+
+    <!-- ========== 清空数据二次确认弹窗 ========== -->
+    <div id="confirm-modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-md p-6">
+            <h3 class="text-lg font-semibold mb-2">⚠️ 确认清空数据</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">此操作将永久删除所有笔记、题库、单词本、番茄记录、待办和日程数据，且无法恢复。</p>
+            <div class="mb-4">
+                <label class="block text-sm mb-1">请输入 <span class="font-bold text-red-600 dark:text-red-400">确认清空</span> 以继续</label>
+                <input type="text" id="confirm-input" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="确认清空">
+            </div>
+            <div class="flex justify-end gap-3">
+                <button id="cancel-clear-btn" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition">取消</button>
+                <button id="confirm-clear-btn" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>确认清空</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== 存储键前缀 ====================
+            const STORAGE_PREFIX = 'studyhelper_';
+
+            // ==================== 主题切换 ====================
+            const htmlEl = document.documentElement;
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIconDark = document.getElementById('theme-icon-dark');
+            const themeIconLight = document.getElementById('theme-icon-light');
+            const lightThemeBtn = document.getElementById('light-theme-btn');
+            const darkThemeBtn = document.getElementById('dark-theme-btn');
+            const SETTINGS_KEY = 'studyhelper_settings';
+
+            function getCurrentTheme() {
+                return htmlEl.classList.contains('dark') ? 'dark' : 'light';
+            }
+
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    htmlEl.classList.add('dark');
+                    themeIconDark.classList.add('hidden');
+                    themeIconLight.classList.remove('hidden');
+                    lightThemeBtn.classList.remove('bg-primary-500', 'text-white');
+                    darkThemeBtn.classList.add('bg-primary-500', 'text-white');
+                } else {
+                    htmlEl.classList.remove('dark');
+                    themeIconDark.classList.remove('hidden');
+                    themeIconLight.classList.add('hidden');
+                    darkThemeBtn.classList.remove('bg-primary-500', 'text-white');
+                    lightThemeBtn.classList.add('bg-primary-500', 'text-white');
+                }
+                // 保存主题偏好
+                const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+                settings.theme = theme;
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+            }
+
+            // 初始化主题
+            const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+            const savedTheme = savedSettings.theme || 'light';
+            applyTheme(savedTheme);
+
+            // 绑定切换事件
+            themeToggle.addEventListener('click', () => {
+                applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark');
+            });
+            lightThemeBtn.addEventListener('click', () => applyTheme('light'));
+            darkThemeBtn.addEventListener('click', () => applyTheme('dark'));
+
+            // 移动端菜单
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+            document.getElementById('mobile-menu').querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+            });
+
+            // ==================== 导出备份 ====================
+            document.getElementById('export-btn').addEventListener('click', () => {
+                // 收集所有以 studyhelper_ 开头的 localStorage 数据
+                const backup = {};
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith(STORAGE_PREFIX)) {
+                        try {
+                            backup[key] = JSON.parse(localStorage.getItem(key));
+                        } catch (e) {
+                            backup[key] = localStorage.getItem(key); // 如果解析失败，保留字符串
+                        }
+                    }
+                }
+                const jsonStr = JSON.stringify(backup, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                const dateStr = new Date().toISOString().split('T')[0];
+                a.download = `studyhelper_backup_${dateStr}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            // ==================== 清空数据二次确认弹窗 ====================
+            const confirmModal = document.getElementById('confirm-modal-overlay');
+            const confirmInput = document.getElementById('confirm-input');
+            const confirmClearBtn = document.getElementById('confirm-clear-btn');
+            const cancelClearBtn = document.getElementById('cancel-clear-btn');
+            const clearDataBtn = document.getElementById('clear-data-btn');
+
+            function openClearModal() {
+                confirmInput.value = '';
+                confirmClearBtn.disabled = true;
+                confirmModal.classList.remove('hidden');
+                confirmInput.focus();
+            }
+
+            function closeClearModal() {
+                confirmModal.classList.add('hidden');
+            }
+
+            clearDataBtn.addEventListener('click', openClearModal);
+            cancelClearBtn.addEventListener('click', closeClearModal);
+            confirmModal.addEventListener('click', (e) => {
+                if (e.target === confirmModal) closeClearModal();
+            });
+
+            // 启用确认按钮当输入正确文字
+            confirmInput.addEventListener('input', () => {
+                confirmClearBtn.disabled = confirmInput.value.trim() !== '确认清空';
+            });
+
+            // 执行清空
+            confirmClearBtn.addEventListener('click', () => {
+                if (confirmInput.value.trim() !== '确认清空') return;
+                // 删除所有以 studyhelper_ 开头的键
+                const keysToRemove = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith(STORAGE_PREFIX)) {
+                        keysToRemove.push(key);
+                    }
+                }
+                keysToRemove.forEach(key => localStorage.removeItem(key));
+                closeClearModal();
+                alert('所有数据已清空。');
+            });
+
+            // 键盘支持：ESC关闭弹窗
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !confirmModal.classList.contains('hidden')) {
+                    closeClearModal();
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>

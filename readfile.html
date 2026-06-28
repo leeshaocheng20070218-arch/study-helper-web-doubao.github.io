@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文本阅读器 · StudyHelper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: {} } }
+    </script>
+    <!-- 防止主题闪烁 -->
+    <script>
+        (function() {
+            const settings = JSON.parse(localStorage.getItem('studyhelper_settings') || '{}');
+            if (settings.theme === 'dark') document.documentElement.classList.add('dark');
+        })();
+    </script>
+    <style>
+        html { transition: background-color 0.3s, color 0.3s; }
+        body { padding-top: 64px; }
+        /* 阅读区域样式 */
+        #reader-content {
+            font-family: 'Georgia', '宋体', serif;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            min-height: 60vh;
+            resize: vertical;
+        }
+        .dark #reader-content {
+            background-color: #1f2937;
+            color: #e5e7eb;
+            border-color: #4b5563;
+        }
+        /* 滑块样式 */
+        input[type=range] {
+            -webkit-appearance: none;
+            height: 6px;
+            background: #d1d5db;
+            border-radius: 3px;
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #0ea5e9;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .dark input[type=range] {
+            background: #4b5563;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+
+    <!-- ========== 全局导航栏（与其他页面一致） ========== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-md bg-opacity-90 dark:bg-opacity-90 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">📚</span>
+                    <a href="index.html" class="text-xl font-bold text-primary-600 dark:text-primary-400">StudyHelper</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="index.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">首页</a>
+                    <a href="notes.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">笔记</a>
+                    <a href="practice.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">刷题</a>
+                    <a href="tomato.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">番茄钟</a>
+                    <a href="wordbook.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">单词本</a>
+                    <a href="readfile.html" class="px-3 py-2 rounded-md text-sm font-medium bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300">阅读器</a>
+                    <a href="toolbox.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">工具箱</a>
+                    <a href="settings.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">设置</a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none">
+                        <span id="theme-icon-dark" class="hidden dark:inline text-xl">🌙</span>
+                        <span id="theme-icon-light" class="inline dark:hidden text-xl">☀️</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 border-t dark:border-gray-700">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">首页</a>
+                <a href="notes.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">笔记</a>
+                <a href="practice.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">刷题</a>
+                <a href="tomato.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">番茄钟</a>
+                <a href="wordbook.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">单词本</a>
+                <a href="readfile.html" class="block px-3 py-2 rounded-md text-base font-medium bg-primary-100 dark:bg-primary-900 text-primary-700">阅读器</a>
+                <a href="toolbox.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">工具箱</a>
+                <a href="settings.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">设置</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== 主内容 ========== -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 文件选择与设置栏 -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-5 mb-6">
+            <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+                <!-- 文件选择 -->
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <label class="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg cursor-pointer font-medium transition shadow-sm">
+                        📂 选择文件
+                        <input type="file" id="file-input" accept=".txt,.md,.markdown,text/plain" class="hidden">
+                    </label>
+                    <span id="file-name" class="text-sm text-gray-500 dark:text-gray-400 truncate max-w-xs">未选择文件</span>
+                </div>
+                <!-- 调节控件 -->
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm text-gray-600 dark:text-gray-300 whitespace-nowrap">字体大小</label>
+                        <input type="range" id="font-size-slider" min="12" max="32" value="16" class="w-20">
+                        <span id="font-size-value" class="text-xs text-gray-500 dark:text-gray-400 w-10">16px</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm text-gray-600 dark:text-gray-300 whitespace-nowrap">行间距</label>
+                        <input type="range" id="line-height-slider" min="1.2" max="3" step="0.1" value="1.8" class="w-20">
+                        <span id="line-height-value" class="text-xs text-gray-500 dark:text-gray-400 w-10">1.8</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 文本阅读区域 -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow overflow-hidden">
+            <div id="reader-content" class="p-6 text-base focus:outline-none bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700" contenteditable="false">
+                <p class="text-gray-400 dark:text-gray-500 text-center py-20">请在左上方选择本地 .txt 或 .md 文件开始阅读</p>
+            </div>
+        </div>
+
+        <!-- 提示信息 -->
+        <p class="text-xs text-gray-400 dark:text-gray-500 mt-4 text-center">文件仅在本地浏览器中读取，不会上传到任何服务器</p>
+    </main>
+
+    <script>
+        (function() {
+            // ==================== 存储键 ====================
+            const SETTINGS_KEY = 'studyhelper_settings';
+            const READER_PREFS_KEY = 'studyhelper_reader_prefs'; // 保存字体大小、行间距偏好
+
+            // ==================== DOM 元素 ====================
+            const fileInput = document.getElementById('file-input');
+            const fileNameSpan = document.getElementById('file-name');
+            const readerContent = document.getElementById('reader-content');
+            const fontSizeSlider = document.getElementById('font-size-slider');
+            const fontSizeValue = document.getElementById('font-size-value');
+            const lineHeightSlider = document.getElementById('line-height-slider');
+            const lineHeightValue = document.getElementById('line-height-value');
+
+            // ==================== 主题切换 ====================
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIconDark = document.getElementById('theme-icon-dark');
+            const themeIconLight = document.getElementById('theme-icon-light');
+            const htmlEl = document.documentElement;
+
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    htmlEl.classList.add('dark');
+                    themeIconDark.classList.add('hidden');
+                    themeIconLight.classList.remove('hidden');
+                } else {
+                    htmlEl.classList.remove('dark');
+                    themeIconDark.classList.remove('hidden');
+                    themeIconLight.classList.add('hidden');
+                }
+                const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+                settings.theme = theme;
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+            }
+
+            const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+            applyTheme(savedSettings.theme || 'light');
+
+            themeToggle.addEventListener('click', () => {
+                const current = htmlEl.classList.contains('dark') ? 'dark' : 'light';
+                applyTheme(current === 'dark' ? 'light' : 'dark');
+            });
+
+            // 移动端菜单
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+            document.getElementById('mobile-menu').querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+            });
+
+            // ==================== 文件读取逻辑 ====================
+            fileInput.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (!file) {
+                    fileNameSpan.textContent = '未选择文件';
+                    readerContent.innerHTML = '<p class="text-gray-400 dark:text-gray-500 text-center py-20">请在左上方选择本地 .txt 或 .md 文件开始阅读</p>';
+                    return;
+                }
+                // 检查文件类型
+                const allowedTypes = ['text/plain', '.md', '.markdown', ''];
+                const extension = file.name.split('.').pop().toLowerCase();
+                if (extension !== 'txt' && extension !== 'md' && extension !== 'markdown') {
+                    alert('仅支持 .txt 和 .md 文件');
+                    fileInput.value = '';
+                    return;
+                }
+
+                fileNameSpan.textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const content = e.target.result;
+                    // 对于 Markdown，简单地将内容原样显示（不做渲染），可以稍作美化
+                    let displayContent = content;
+                    // 对纯文本进行基本的HTML转义
+                    const div = document.createElement('div');
+                    div.textContent = displayContent;
+                    displayContent = div.innerHTML;
+                    // 将换行符保留，使用pre-wrap样式已在CSS中设置
+                    readerContent.innerHTML = displayContent;
+                };
+                reader.onerror = function() {
+                    alert('读取文件失败，请重试');
+                    fileNameSpan.textContent = '未选择文件';
+                };
+                reader.readAsText(file, 'UTF-8');
+            });
+
+            // ==================== 样式调节功能 ====================
+            function loadReaderPreferences() {
+                const prefs = JSON.parse(localStorage.getItem(READER_PREFS_KEY) || '{}');
+                const fontSize = prefs.fontSize || 16;
+                const lineHeight = prefs.lineHeight || 1.8;
+                fontSizeSlider.value = fontSize;
+                lineHeightSlider.value = lineHeight;
+                applyReaderStyles(fontSize, lineHeight);
+            }
+
+            function applyReaderStyles(fontSize, lineHeight) {
+                readerContent.style.fontSize = fontSize + 'px';
+                readerContent.style.lineHeight = lineHeight;
+                fontSizeValue.textContent = fontSize + 'px';
+                lineHeightValue.textContent = lineHeight;
+            }
+
+            function saveReaderPreferences() {
+                const prefs = {
+                    fontSize: parseInt(fontSizeSlider.value),
+                    lineHeight: parseFloat(lineHeightSlider.value)
+                };
+                localStorage.setItem(READER_PREFS_KEY, JSON.stringify(prefs));
+            }
+
+            fontSizeSlider.addEventListener('input', () => {
+                const size = fontSizeSlider.value;
+                readerContent.style.fontSize = size + 'px';
+                fontSizeValue.textContent = size + 'px';
+            });
+            fontSizeSlider.addEventListener('change', saveReaderPreferences);
+
+            lineHeightSlider.addEventListener('input', () => {
+                const height = lineHeightSlider.value;
+                readerContent.style.lineHeight = height;
+                lineHeightValue.textContent = height;
+            });
+            lineHeightSlider.addEventListener('change', saveReaderPreferences);
+
+            // 初始化样式
+            loadReaderPreferences();
+
+            // 如果之前加载过内容？不保存内容，仅设置
+        })();
+    </script>
+</body>
+</html>

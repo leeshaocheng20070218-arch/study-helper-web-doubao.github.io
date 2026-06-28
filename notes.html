@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>笔记 · StudyHelper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: {} }
+        }
+    </script>
+    <!-- 防止主题闪烁 -->
+    <script>
+        (function() {
+            const settings = JSON.parse(localStorage.getItem('studyhelper_settings') || '{}');
+            if (settings.theme === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+    <style>
+        html { transition: background-color 0.3s, color 0.3s; }
+        body { padding-top: 64px; }
+        .note-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .note-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.1); }
+        .dark .note-card:hover { box-shadow: 0 6px 18px rgba(255,255,255,0.1); }
+        /* 富文本编辑区基础样式 */
+        #note-editor-area { min-height: 200px; outline: none; border: 1px solid #d1d5db; }
+        .dark #note-editor-area { border-color: #4b5563; }
+        .toolbar-btn { cursor: pointer; padding: 4px 8px; border-radius: 4px; }
+        .toolbar-btn:hover { background-color: rgba(0,0,0,0.05); }
+        .dark .toolbar-btn:hover { background-color: rgba(255,255,255,0.1); }
+        .tag-badge { display: inline-flex; align-items: center; gap: 4px; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+
+    <!-- ==================== 导航栏 ==================== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-md bg-opacity-90 dark:bg-opacity-90 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">📚</span>
+                    <a href="index.html" class="text-xl font-bold text-primary-600 dark:text-primary-400">StudyHelper</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="index.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">首页</a>
+                    <a href="notes.html" class="px-3 py-2 rounded-md text-sm font-medium bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300">笔记</a>
+                    <a href="quiz.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">刷题</a>
+                    <a href="pomodoro.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">番茄钟</a>
+                    <a href="vocabulary.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">单词本</a>
+                    <a href="reader.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">阅读器</a>
+                    <a href="toolbox.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">工具箱</a>
+                    <a href="settings.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">设置</a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none">
+                        <span id="theme-icon-dark" class="hidden dark:inline text-xl">🌙</span>
+                        <span id="theme-icon-light" class="inline dark:hidden text-xl">☀️</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 border-t dark:border-gray-700">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">首页</a>
+                <a href="notes.html" class="block px-3 py-2 rounded-md text-base font-medium bg-primary-100 dark:bg-primary-900 text-primary-700">笔记</a>
+                <a href="quiz.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">刷题</a>
+                <a href="pomodoro.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">番茄钟</a>
+                <a href="vocabulary.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">单词本</a>
+                <a href="reader.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">阅读器</a>
+                <a href="toolbox.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">工具箱</a>
+                <a href="settings.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300">设置</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== 主内容 ==================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 工具栏：搜索、新建 -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            <div class="relative w-full sm:w-64">
+                <input type="text" id="search-input" placeholder="搜索笔记标题或内容..." class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <button id="open-new-note-modal" class="px-6 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg font-medium transition-colors shadow-sm">
+                ➕ 新建笔记
+            </button>
+        </div>
+
+        <!-- 笔记列表容器 -->
+        <div id="notes-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- 动态渲染 -->
+        </div>
+        <div id="empty-placeholder" class="text-center py-20 text-gray-500 dark:text-gray-400 hidden">
+            <span class="text-6xl">📭</span>
+            <p class="mt-4 text-lg">还没有笔记，点击上方按钮创建第一篇吧</p>
+        </div>
+    </main>
+
+    <!-- ==================== 新建/编辑笔记模态框 ==================== -->
+    <div id="note-modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+            <!-- 模态框头部 -->
+            <div class="flex justify-between items-center p-5 border-b dark:border-gray-700">
+                <h3 id="modal-title" class="text-xl font-semibold">新建笔记</h3>
+                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 text-2xl leading-none">&times;</button>
+            </div>
+            <!-- 表单区 -->
+            <div class="p-5 overflow-y-auto flex-1 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">标题</label>
+                    <input type="text" id="note-title-input" class="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="笔记标题">
+                </div>
+                <!-- 富文本工具栏 -->
+                <div>
+                    <label class="block text-sm font-medium mb-2">内容</label>
+                    <div class="flex flex-wrap gap-1 mb-2 p-2 bg-gray-100 dark:bg-gray-700 rounded-t-lg border border-gray-300 dark:border-gray-600 border-b-0">
+                        <button type="button" class="toolbar-btn font-bold" data-command="bold" title="加粗"><b>B</b></button>
+                        <button type="button" class="toolbar-btn italic" data-command="italic" title="斜体"><i>I</i></button>
+                        <button type="button" class="toolbar-btn underline" data-command="underline" title="下划线"><u>U</u></button>
+                        <button type="button" class="toolbar-btn line-through" data-command="strikeThrough" title="删除线"><s>S</s></button>
+                        <span class="mx-1 border-l dark:border-gray-600"></span>
+                        <button type="button" class="toolbar-btn" data-command="insertUnorderedList" title="无序列表">•≡</button>
+                        <button type="button" class="toolbar-btn" data-command="insertOrderedList" title="有序列表">1.</button>
+                    </div>
+                    <div id="note-editor-area" class="w-full px-3 py-2 rounded-b-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-primary-500" contenteditable="true"></div>
+                </div>
+                <!-- 标签区域 -->
+                <div>
+                    <label class="block text-sm font-medium mb-1">标签</label>
+                    <div class="flex flex-wrap items-center gap-2 mb-2" id="tag-list"></div>
+                    <div class="flex gap-2">
+                        <input type="text" id="tag-input" class="flex-1 px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="输入标签后回车添加">
+                        <button id="add-tag-btn" class="px-3 py-1.5 bg-gray-200 dark:bg-gray-600 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 text-sm">添加</button>
+                    </div>
+                </div>
+            </div>
+            <!-- 模态框底部按钮 -->
+            <div class="flex justify-end gap-3 p-5 border-t dark:border-gray-700">
+                <button id="cancel-note-btn" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">取消</button>
+                <button id="save-note-btn" class="px-6 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg font-medium transition-colors shadow-sm">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认对话框（可复用简单confirm） -->
+
+    <script>
+        (function() {
+            // ---------- 存储键 ----------
+            const NOTES_KEY = 'studyhelper_notes';
+            const SETTINGS_KEY = 'studyhelper_settings';
+
+            // ---------- 全局状态 ----------
+            let notes = [];                 // 所有笔记
+            let currentNoteId = null;      // 正在编辑的笔记ID，null表示新建
+            let currentTags = [];          // 当前编辑中的标签数组
+            let searchTerm = '';           // 搜索关键词
+
+            // ---------- DOM 元素 ----------
+            const notesContainer = document.getElementById('notes-container');
+            const emptyPlaceholder = document.getElementById('empty-placeholder');
+            const searchInput = document.getElementById('search-input');
+            const openNewBtn = document.getElementById('open-new-note-modal');
+            const modalOverlay = document.getElementById('note-modal-overlay');
+            const modalTitle = document.getElementById('modal-title');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const cancelBtn = document.getElementById('cancel-note-btn');
+            const saveBtn = document.getElementById('save-note-btn');
+            const titleInput = document.getElementById('note-title-input');
+            const editorArea = document.getElementById('note-editor-area');
+            const tagListDiv = document.getElementById('tag-list');
+            const tagInput = document.getElementById('tag-input');
+            const addTagBtn = document.getElementById('add-tag-btn');
+            // 工具栏按钮
+            const toolbarButtons = document.querySelectorAll('[data-command]');
+
+            // ---------- 工具函数 ----------
+            function loadNotes() {
+                try {
+                    const data = localStorage.getItem(NOTES_KEY);
+                    notes = data ? JSON.parse(data) : [];
+                } catch (e) {
+                    console.error('读取笔记失败', e);
+                    notes = [];
+                }
+            }
+
+            function saveNotes() {
+                localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+            }
+
+            // 生成唯一ID
+            function generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2, 6);
+            }
+
+            // 格式化日期
+            function formatDate(isoString) {
+                const d = new Date(isoString);
+                return d.toLocaleDateString('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+            }
+
+            // 转义HTML防止XSS（但允许富文本内容，所以仅用于标题等）
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.appendChild(document.createTextNode(text));
+                return div.innerHTML;
+            }
+
+            // ---------- 主题切换 ----------
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIconDark = document.getElementById('theme-icon-dark');
+            const themeIconLight = document.getElementById('theme-icon-light');
+            const html = document.documentElement;
+
+            function getCurrentTheme() {
+                return html.classList.contains('dark') ? 'dark' : 'light';
+            }
+
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    html.classList.add('dark');
+                    themeIconDark.classList.add('hidden');
+                    themeIconLight.classList.remove('hidden');
+                } else {
+                    html.classList.remove('dark');
+                    themeIconDark.classList.remove('hidden');
+                    themeIconLight.classList.add('hidden');
+                }
+                const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+                settings.theme = theme;
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+            }
+
+            // 初始化主题（与head脚本同步）
+            const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+            const savedTheme = savedSettings.theme || 'light';
+            applyTheme(savedTheme);
+
+            themeToggle.addEventListener('click', () => {
+                const newTheme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+                applyTheme(newTheme);
+            });
+
+            // 移动端菜单
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+            // ---------- 富文本工具栏 ----------
+            toolbarButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const command = btn.dataset.command;
+                    document.execCommand(command, false, null);
+                    editorArea.focus();
+                });
+            });
+
+            // ---------- 标签操作 ----------
+            function renderTags() {
+                tagListDiv.innerHTML = currentTags.map((tag, idx) => `
+                    <span class="tag-badge bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 px-2 py-1 rounded-full text-sm">
+                        ${escapeHtml(tag)}
+                        <button type="button" data-tag-index="${idx}" class="remove-tag-btn text-primary-500 hover:text-red-500 ml-1">&times;</button>
+                    </span>
+                `).join('');
+                // 绑定删除标签事件
+                tagListDiv.querySelectorAll('.remove-tag-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = parseInt(btn.dataset.tagIndex);
+                        currentTags.splice(index, 1);
+                        renderTags();
+                    });
+                });
+            }
+
+            function addTag(tagName) {
+                tagName = tagName.trim();
+                if (!tagName) return;
+                if (currentTags.includes(tagName)) {
+                    alert('标签已存在');
+                    return;
+                }
+                currentTags.push(tagName);
+                renderTags();
+                tagInput.value = '';
+            }
+
+            addTagBtn.addEventListener('click', () => addTag(tagInput.value));
+            tagInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addTag(tagInput.value);
+                }
+            });
+
+            // ---------- 清空模态框表单 ----------
+            function resetModalForm() {
+                titleInput.value = '';
+                editorArea.innerHTML = '';
+                currentTags = [];
+                renderTags();
+                currentNoteId = null;
+                modalTitle.textContent = '新建笔记';
+            }
+
+            // 打开模态框（新建/编辑）
+            function openModal(note = null) {
+                resetModalForm();
+                if (note) {
+                    // 编辑模式
+                    currentNoteId = note.id;
+                    modalTitle.textContent = '编辑笔记';
+                    titleInput.value = note.title;
+                    editorArea.innerHTML = note.content;
+                    currentTags = [...note.tags];
+                    renderTags();
+                }
+                modalOverlay.classList.remove('hidden');
+                titleInput.focus();
+            }
+
+            function closeModal() {
+                modalOverlay.classList.add('hidden');
+                resetModalForm();
+            }
+
+            // 关闭模态框事件
+            closeModalBtn.addEventListener('click', closeModal);
+            cancelBtn.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) closeModal();
+            });
+
+            // 新建笔记按钮
+            openNewBtn.addEventListener('click', () => openModal());
+
+            // ---------- 保存笔记 ----------
+            function saveNoteFromModal() {
+                const title = titleInput.value.trim();
+                const content = editorArea.innerHTML.trim();
+                if (!title) {
+                    alert('请输入笔记标题');
+                    titleInput.focus();
+                    return;
+                }
+                if (!content) {
+                    alert('请输入笔记内容');
+                    editorArea.focus();
+                    return;
+                }
+
+                const now = new Date().toISOString();
+                if (currentNoteId) {
+                    // 更新现有笔记
+                    const index = notes.findIndex(n => n.id === currentNoteId);
+                    if (index !== -1) {
+                        notes[index].title = title;
+                        notes[index].content = content;
+                        notes[index].tags = [...currentTags];
+                        notes[index].updatedAt = now;
+                    }
+                } else {
+                    // 新建笔记
+                    const newNote = {
+                        id: generateId(),
+                        title: title,
+                        content: content,
+                        tags: currentTags,
+                        createdAt: now,
+                        updatedAt: now
+                    };
+                    notes.unshift(newNote); // 新笔记放在最前
+                }
+
+                saveNotes();
+                closeModal();
+                renderNotesList();
+            }
+
+            saveBtn.addEventListener('click', saveNoteFromModal);
+            // 支持 Ctrl+S 保存
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                    if (!modalOverlay.classList.contains('hidden')) {
+                        e.preventDefault();
+                        saveNoteFromModal();
+                    }
+                }
+            });
+
+            // ---------- 删除笔记 ----------
+            function deleteNote(noteId) {
+                if (!confirm('确定要删除这篇笔记吗？此操作不可恢复。')) return;
+                notes = notes.filter(n => n.id !== noteId);
+                saveNotes();
+                renderNotesList();
+            }
+
+            // ---------- 导出笔记为 TXT ----------
+            function exportNoteAsTxt(note) {
+                // 拼接纯文本：标题+标签+内容（移除HTML标签）
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = note.content;
+                const plainContent = tempDiv.textContent || tempDiv.innerText || '';
+                let txt = `标题：${note.title}\n`;
+                if (note.tags && note.tags.length) {
+                    txt += `标签：${note.tags.join(', ')}\n`;
+                }
+                txt += `创建时间：${formatDate(note.createdAt)}\n`;
+                txt += `更新时间：${formatDate(note.updatedAt)}\n`;
+                txt += `\n--- 内容 ---\n${plainContent}\n`;
+                const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${note.title.replace(/[\\/:*?"<>|]/g, '_')}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            // ---------- 渲染笔记列表 ----------
+            function renderNotesList() {
+                // 根据搜索词过滤
+                let filtered = notes;
+                if (searchTerm) {
+                    const term = searchTerm.toLowerCase();
+                    filtered = notes.filter(note => {
+                        const titleMatch = note.title.toLowerCase().includes(term);
+                        const contentMatch = note.content.toLowerCase().includes(term);
+                        const tagMatch = note.tags.some(t => t.toLowerCase().includes(term));
+                        return titleMatch || contentMatch || tagMatch;
+                    });
+                }
+
+                if (filtered.length === 0) {
+                    notesContainer.innerHTML = '';
+                    emptyPlaceholder.classList.remove('hidden');
+                } else {
+                    emptyPlaceholder.classList.add('hidden');
+                    notesContainer.innerHTML = filtered.map(note => {
+                        // 截取纯文本预览
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = note.content;
+                        const previewText = (tempDiv.textContent || tempDiv.innerText || '').substring(0, 100);
+                        return `
+                            <div class="note-card bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold truncate flex-1" title="${escapeHtml(note.title)}">${escapeHtml(note.title)}</h3>
+                                    <div class="flex space-x-1 ml-2">
+                                        <button class="export-btn text-gray-400 hover:text-blue-500 p-1" data-id="${note.id}" title="导出TXT">📥</button>
+                                        <button class="edit-btn text-gray-400 hover:text-green-500 p-1" data-id="${note.id}" title="编辑">✏️</button>
+                                        <button class="delete-btn text-gray-400 hover:text-red-500 p-1" data-id="${note.id}" title="删除">🗑️</button>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 flex-1 mb-3">${escapeHtml(previewText)}${note.content.length > 100 ? '...' : ''}</p>
+                                <div class="flex flex-wrap gap-1 mt-2">
+                                    ${note.tags.map(tag => `<span class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded-full">${escapeHtml(tag)}</span>`).join('')}
+                                </div>
+                                <div class="text-xs text-gray-400 dark:text-gray-500 mt-3">${formatDate(note.updatedAt)}</div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    // 绑定卡片上的按钮事件
+                    document.querySelectorAll('.edit-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const id = btn.dataset.id;
+                            const note = notes.find(n => n.id === id);
+                            if (note) openModal(note);
+                        });
+                    });
+                    document.querySelectorAll('.delete-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const id = btn.dataset.id;
+                            deleteNote(id);
+                        });
+                    });
+                    document.querySelectorAll('.export-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const id = btn.dataset.id;
+                            const note = notes.find(n => n.id === id);
+                            if (note) exportNoteAsTxt(note);
+                        });
+                    });
+                }
+            }
+
+            // 搜索实时过滤
+            searchInput.addEventListener('input', (e) => {
+                searchTerm = e.target.value.trim();
+                renderNotesList();
+            });
+
+            // ---------- 初始化页面 ----------
+            loadNotes();
+            renderNotesList();
+
+            // 监听其他标签页修改（可选）
+            window.addEventListener('storage', (e) => {
+                if (e.key === NOTES_KEY) {
+                    loadNotes();
+                    renderNotesList();
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>

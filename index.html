@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyHelper - 学习助手</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 自定义暗黑模式配置 -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc',
+                            400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
+                            800: '#075985', 900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- 防止主题闪烁：提前从 localStorage 读取并应用主题 -->
+    <script>
+        (function() {
+            const settings = JSON.parse(localStorage.getItem('studyhelper_settings') || '{}');
+            const theme = settings.theme || 'light';
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+    <style>
+        /* 平滑过渡主题切换效果 */
+        html {
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body {
+            padding-top: 64px; /* 固定导航栏占位 */
+        }
+        .card-hover {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .dark .card-hover:hover {
+            box-shadow: 0 10px 25px rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+
+    <!-- ==================== 顶部全局导航栏 ==================== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-md backdrop-blur-sm bg-opacity-90 dark:bg-opacity-90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo / 首页 -->
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">📚</span>
+                    <a href="index.html" class="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-300 transition-colors">
+                        StudyHelper
+                    </a>
+                </div>
+
+                <!-- 桌面端导航链接 -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="index.html" class="px-3 py-2 rounded-md text-sm font-medium bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300">首页</a>
+                    <a href="notes.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">笔记</a>
+                    <a href="quiz.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">刷题</a>
+                    <a href="pomodoro.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">番茄钟</a>
+                    <a href="vocabulary.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">单词本</a>
+                    <a href="reader.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">阅读器</a>
+                    <a href="toolbox.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">工具箱</a>
+                    <a href="settings.html" class="px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">设置</a>
+                </div>
+
+                <!-- 右侧操作区：主题切换 + 移动端菜单按钮 -->
+                <div class="flex items-center space-x-3">
+                    <!-- 主题切换按钮 -->
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none transition-colors" aria-label="切换主题">
+                        <!-- 浅色模式图标：月亮；暗黑模式图标：太阳 -->
+                        <span id="theme-icon-dark" class="hidden dark:inline text-xl">🌙</span>
+                        <span id="theme-icon-light" class="inline dark:hidden text-xl">☀️</span>
+                    </button>
+
+                    <!-- 移动端汉堡菜单按钮 -->
+                    <button id="mobile-menu-button" class="md:hidden p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 移动端下拉菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 border-t dark:border-gray-700">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 rounded-md text-base font-medium bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300">首页</a>
+                <a href="notes.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">笔记</a>
+                <a href="quiz.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">刷题</a>
+                <a href="pomodoro.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">番茄钟</a>
+                <a href="vocabulary.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">单词本</a>
+                <a href="reader.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">阅读器</a>
+                <a href="toolbox.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">工具箱</a>
+                <a href="settings.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">设置</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== 主内容区域 ==================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 欢迎横幅 -->
+        <div class="mb-10 text-center sm:text-left">
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                👋 欢迎回来，同学！
+            </h1>
+            <p class="mt-2 text-lg text-gray-600 dark:text-gray-400">
+                让学习更高效，从这里开始。
+            </p>
+        </div>
+
+        <!-- 数据统计卡片（今日专注时长、待办数量、笔记数量） -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
+            <!-- 今日专注时长 -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 flex items-center space-x-4 card-hover">
+                <div class="text-4xl">⏱️</div>
+                <div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">今日专注</p>
+                    <p id="stat-focus" class="text-2xl font-bold text-gray-900 dark:text-white">0 分钟</p>
+                </div>
+            </div>
+            <!-- 待办任务 -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 flex items-center space-x-4 card-hover">
+                <div class="text-4xl">✅</div>
+                <div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">待办任务</p>
+                    <p id="stat-todo" class="text-2xl font-bold text-gray-900 dark:text-white">0 项</p>
+                </div>
+            </div>
+            <!-- 笔记总数 -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 flex items-center space-x-4 card-hover">
+                <div class="text-4xl">📝</div>
+                <div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">笔记数量</p>
+                    <p id="stat-notes" class="text-2xl font-bold text-gray-900 dark:text-white">0 篇</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工具入口卡片区域 -->
+        <h2 class="text-2xl font-bold mb-6">🛠️ 学习工具</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+            <!-- 笔记系统 -->
+            <a href="notes.html" class="block bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col items-center space-y-2 card-hover">
+                <span class="text-5xl">📒</span>
+                <span class="font-semibold text-gray-800 dark:text-gray-200">笔记</span>
+                <span class="text-xs text-gray-500 dark:text-gray-400">富文本编辑</span>
+            </a>
+            <!-- 刷题题库 -->
+            <a href="quiz.html" class="block bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col items-center space-y-2 card-hover">
+                <span class="text-5xl">📝</span>
+                <span class="font-semibold text-gray-800 dark:text-gray-200">刷题</span>
+                <span class="text-xs text-gray-500 dark:text-gray-400">错题本</span>
+            </a>
+            <!-- 番茄专注 -->
+            <a href="pomodoro.html" class="block bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col items-center space-y-2 card-hover">
+                <span class="text-5xl">🍅</span>
+                <span class="font-semibold text-gray-800 dark:text-gray-200">番茄钟</span>
+                <span class="text-xs text-gray-500 dark:text-gray-400">专注计时</span>
+            </a>
+            <!-- 单词本 -->
+            <a href="vocabulary.html" class="block bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col items-center space-y-2 card-hover">
+                <span class="text-5xl">📖</span>
+                <span class="font-semibold text-gray-800 dark:text-gray-200">单词本</span>
+                <span class="text-xs text-gray-500 dark:text-gray-400">遮挡自测</span>
+            </a>
+            <!-- 文本阅读器 -->
+            <a href="reader.html" class="block bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col items-center space-y-2 card-hover">
+                <span class="text-5xl">📄</span>
+                <span class="font-semibold text-gray-800 dark:text-gray-200">阅读器</span>
+                <span class="text-xs text-gray-500 dark:text-gray-400">txt/md预览</span>
+            </a>
+            <!-- 工具箱 -->
+            <a href="toolbox.html" class="block bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col items-center space-y-2 card-hover">
+                <span class="text-5xl">🧰</span>
+                <span class="font-semibold text-gray-800 dark:text-gray-200">工具箱</span>
+                <span class="text-xs text-gray-500 dark:text-gray-400">待办/计算器</span>
+            </a>
+            <!-- 设置 -->
+            <a href="settings.html" class="block bg-white dark:bg-gray-800 rounded-xl shadow p-5 flex flex-col items-center space-y-2 card-hover">
+                <span class="text-5xl">⚙️</span>
+                <span class="font-semibold text-gray-800 dark:text-gray-200">设置</span>
+                <span class="text-xs text-gray-500 dark:text-gray-400">备份/主题</span>
+            </a>
+            <!-- 预留更多，可以重复或改为其他 -->
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-16 py-6 border-t dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-gray-500 dark:text-gray-500">
+            &copy; 2025 StudyHelper · 数据仅存储在本地浏览器
+        </div>
+    </footer>
+
+    <!-- ==================== 页面逻辑 ==================== -->
+    <script>
+        (function() {
+            // ---------- 全局变量 ----------
+            const STORAGE_KEYS = {
+                NOTES: 'studyhelper_notes',
+                TODO: 'studyhelper_todo',
+                POMODORO: 'studyhelper_pomodoro',
+                SETTINGS: 'studyhelper_settings'
+            };
+
+            // ---------- 工具函数：安全地从 localStorage 获取数组 ----------
+            function getStorageArray(key) {
+                try {
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : [];
+                } catch (e) {
+                    console.error('读取本地数据失败', key, e);
+                    return [];
+                }
+            }
+
+            // ---------- 更新统计卡片数据 ----------
+            function updateStats() {
+                // 1. 计算今日专注总时长（分钟）
+                const pomodoroRecords = getStorageArray(STORAGE_KEYS.POMODORO);
+                const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+                let todayMinutes = 0;
+                pomodoroRecords.forEach(record => {
+                    if (record.date === today && typeof record.duration === 'number') {
+                        todayMinutes += record.duration;
+                    }
+                });
+                const hours = Math.floor(todayMinutes / 60);
+                const mins = todayMinutes % 60;
+                let focusText = '0 分钟';
+                if (hours > 0) {
+                    focusText = hours + ' 小时 ' + mins + ' 分钟';
+                } else if (mins > 0) {
+                    focusText = mins + ' 分钟';
+                }
+                document.getElementById('stat-focus').textContent = focusText;
+
+                // 2. 待办未完成数量
+                const todoItems = getStorageArray(STORAGE_KEYS.TODO);
+                const todoCount = todoItems.filter(item => item.done === false).length;
+                document.getElementById('stat-todo').textContent = todoCount + ' 项';
+
+                // 3. 笔记总数
+                const notes = getStorageArray(STORAGE_KEYS.NOTES);
+                document.getElementById('stat-notes').textContent = notes.length + ' 篇';
+            }
+
+            // ---------- 主题切换逻辑 ----------
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            // 图标元素在 HTML 中已定义，分别有 id theme-icon-dark 和 theme-icon-light
+            const themeIconLight = document.getElementById('theme-icon-light');
+            const themeIconDark = document.getElementById('theme-icon-dark');
+
+            // 获取当前主题状态
+            function getCurrentTheme() {
+                const html = document.documentElement;
+                return html.classList.contains('dark') ? 'dark' : 'light';
+            }
+
+            // 应用主题并保存到设置
+            function applyTheme(theme) {
+                const html = document.documentElement;
+                if (theme === 'dark') {
+                    html.classList.add('dark');
+                } else {
+                    html.classList.remove('dark');
+                }
+                // 更新图标显示
+                if (theme === 'dark') {
+                    themeIconLight.classList.add('hidden');
+                    themeIconDark.classList.remove('hidden');
+                } else {
+                    themeIconLight.classList.remove('hidden');
+                    themeIconDark.classList.add('hidden');
+                }
+                // 保存到 localStorage
+                const settings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+                settings.theme = theme;
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+            }
+
+            // 切换主题
+            themeToggleBtn.addEventListener('click', () => {
+                const current = getCurrentTheme();
+                const newTheme = current === 'dark' ? 'light' : 'dark';
+                applyTheme(newTheme);
+            });
+
+            // 页面初始化时，根据存储设置主题（已经在 head 中提前设置避免闪烁，这里再次确保图标同步）
+            const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+            const savedTheme = savedSettings.theme || 'light';
+            // 确保 class 和图标一致（因为 head 脚本可能已经设置了 class）
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                themeIconLight.classList.add('hidden');
+                themeIconDark.classList.remove('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeIconLight.classList.remove('hidden');
+                themeIconDark.classList.add('hidden');
+            }
+
+            // ---------- 移动端菜单切换 ----------
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // 点击菜单链接后自动隐藏移动端菜单（可选）
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // ---------- 初始加载统计数据 ----------
+            updateStats();
+
+            // 如果其他标签页修改了数据，可以通过 storage 事件实时更新统计（可选）
+            window.addEventListener('storage', (e) => {
+                if (e.key && Object.values(STORAGE_KEYS).includes(e.key)) {
+                    updateStats();
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>
